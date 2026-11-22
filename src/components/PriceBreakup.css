@@ -1,0 +1,339 @@
+.product-detail-tabs {
+  display: flex;
+  max-width: 520px;
+  margin: 0 auto 30px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 32px;
+  background: #fffcf8;
+  gap: 4px;
+  font:
+    14px DM Sans,
+    sans-serif;
+}
+.product-detail-tabs button {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: 28px;
+}
+.product-detail-tabs [aria-selected='true'] {
+  background: var(--terra);
+  color: #fff8f3;
+  box-shadow: 0 3px 10px #3c20181c;
+}
+.product-detail-panel {
+  scroll-margin-top: 20px;
+}
+.product-detail-panel[hidden] {
+  display: none;
+}
+.product-detail-panel:focus-visible {
+  outline: 2px solid #126344;
+  outline-offset: 5px;
+}
+.product-page-details {
+  scroll-margin-top: 24px;
+}
+.price-breakup {
+  font-family:
+    DM Sans,
+    sans-serif;
+  color: #3c2018;
+}
+.breakup-intro {
+  text-align: center;
+  margin-bottom: 20px;
+}
+.breakup-label {
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  color: #126344;
+}
+.breakup-intro h3 {
+  font:
+    500 32px/1.15 Cormorant Garamond,
+    serif;
+  margin: 8px 0;
+}
+.breakup-intro > p:last-child {
+  font-size: 13px;
+  line-height: 1.7;
+  color: #795f54;
+}
+.breakup-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.breakup-figures {
+  min-width: 0;
+}
+.breakup-table {
+  width: 100%;
+  border-spacing: 0;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+  background: #fffcf8;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.breakup-table th,
+.breakup-table td {
+  padding: 16px 14px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid #eedbd0;
+}
+.breakup-table thead th {
+  background: #f8eee7;
+  font-size: 11px;
+  font-weight: 500;
+  color: #795f54;
+}
+.breakup-table tbody th {
+  font-weight: 500;
+  width: 30%;
+}
+.breakup-table tbody td:nth-child(2) {
+  color: #795f54;
+  font-size: 12px;
+}
+.breakup-table td:last-child,
+.breakup-table th:last-child {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.breakup-table tfoot {
+  background: #f8f4ea;
+}
+.breakup-table tfoot th {
+  border: 0;
+  font-weight: 500;
+}
+.breakup-table tfoot td {
+  border: 0;
+  font:
+    500 26px/1.1 Cormorant Garamond,
+    serif;
+}
+.breakup-table small,
+.breakup-mobile-total small {
+  display: block;
+  font:
+    11px/1.5 DM Sans,
+    sans-serif;
+  color: #795f54;
+  margin-top: 5px;
+}
+.breakup-design {
+  margin: 0;
+}
+.breakup-design img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: 18px;
+}
+.breakup-design figcaption {
+  font:
+    500 23px/1.2 Cormorant Garamond,
+    serif;
+  margin-top: 14px;
+}
+.breakup-design figcaption span {
+  display: block;
+  font:
+    12px/1.5 DM Sans,
+    sans-serif;
+  color: #795f54;
+  margin-top: 7px;
+}
+.breakup-final-note {
+  font:
+    12px/1.7 DM Sans,
+    sans-serif;
+  color: #795f54;
+  margin-top: 14px;
+}
+.breakup-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 24px;
+}
+.breakup-calculator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 7px 0;
+  font:
+    13px DM Sans,
+    sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.breakup-calculator svg {
+  width: 18px;
+  height: 18px;
+}
+.breakup-actions .primary {
+  border-radius: 28px;
+  min-height: 48px;
+  font-size: 17px;
+}
+.breakup-mobile {
+  display: none;
+}
+.breakup-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.sample-calculator .price-line {
+  gap: 16px;
+  font-size: 16px;
+}
+.sample-calculator .price-line > span:last-child,
+.sample-calculator .total strong {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.sample-calculator .total {
+  font-size: 23px;
+}
+.sample-calculator .form-row label {
+  min-width: 0;
+}
+.sample-calculator .range {
+  height: 44px;
+  margin: 0;
+}
+.sample-calculator .calculator-range-help {
+  font:
+    12px/1.6 DM Sans,
+    sans-serif;
+  color: #795f54;
+  margin: 0 0 12px;
+}
+.sample-calculator .calculator-error {
+  font:
+    13px/1.6 DM Sans,
+    sans-serif;
+  color: #913f2b;
+  margin: 12px 0;
+}
+.sample-calculator [aria-invalid='true'] {
+  border-color: #913f2b;
+}
+.sample-calculator button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+@media (max-width: 900px) {
+  .breakup-layout {
+    grid-template-columns: 1fr;
+  }
+  .breakup-design {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .product-detail-tabs {
+    font-size: 13px;
+    margin-bottom: 24px;
+  }
+  .product-detail-tabs button {
+    padding-inline: 10px;
+  }
+  .breakup-intro h3 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .breakup-table {
+    display: none;
+  }
+  .breakup-mobile {
+    display: block;
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: #fffcf8;
+    overflow: hidden;
+  }
+  .breakup-mobile-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 14px;
+    padding: 16px;
+    border-bottom: 1px solid #eedbd0;
+  }
+  .price-breakup .breakup-mobile dt {
+    font:
+      500 13px/1.5 DM Sans,
+      sans-serif;
+    color: #3c2018;
+  }
+  .price-breakup .breakup-mobile dd {
+    margin: 0;
+    font:
+      13px/1.5 DM Sans,
+      sans-serif;
+  }
+  .breakup-mobile-basis {
+    grid-column: 1/-1;
+    grid-row: 2;
+    color: #795f54;
+  }
+  .breakup-mobile-amount {
+    grid-column: 2;
+    grid-row: 1;
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .breakup-mobile-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 16px;
+    background: #f8f4ea;
+  }
+  .price-breakup .breakup-mobile-total dd {
+    font:
+      500 27px/1.15 Cormorant Garamond,
+      serif;
+    white-space: nowrap;
+  }
+  .breakup-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .breakup-actions .primary,
+  .breakup-calculator {
+    justify-content: center;
+  }
+  .sample-calculator .form-row input,
+  .sample-calculator .form-row select {
+    font-size: 16px;
+  }
+}

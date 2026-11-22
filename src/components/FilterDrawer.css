@@ -1,0 +1,336 @@
+.filter-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgb(48 31 24 / 28%);
+  backdrop-filter: blur(5px);
+}
+
+.filter-drawer {
+  --emerald-accent: #126344;
+  display: flex;
+  flex-direction: column;
+  width: min(400px, 100%);
+  height: 100vh;
+  height: 100dvh;
+  background: #fff8f3;
+  color: #3c2018;
+  border-radius: 0 20px 20px 0;
+  box-shadow: 8px 0 32px rgb(48 31 24 / 16%);
+  animation: filter-enter 180ms ease-out;
+}
+
+.filter-drawer-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-shrink: 0;
+  gap: 12px;
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--line);
+  background: #fff8f3;
+}
+
+.filter-drawer-header h2 {
+  font-size: 30px;
+  line-height: 1.2;
+  letter-spacing: -0.4px;
+}
+
+.filter-drawer-header p {
+  margin-top: 5px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #795f54;
+}
+
+.filter-close {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--blush);
+}
+
+.filter-form {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.filter-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px 20px 20px;
+}
+
+.filter-group {
+  border-bottom: 1px solid var(--line);
+}
+
+.filter-group summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 58px;
+  padding: 10px 2px;
+  cursor: pointer;
+  list-style: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.filter-group summary::-webkit-details-marker {
+  display: none;
+}
+
+.filter-group summary > svg {
+  width: 15px;
+  height: 15px;
+  margin-left: auto;
+  transition: transform 180ms;
+}
+
+.filter-group[open] summary > svg {
+  transform: rotate(180deg);
+}
+
+.filter-group-selection {
+  color: #795f54;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.filter-group-content {
+  padding: 0 2px 18px;
+}
+
+.filter-option-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.filter-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 58px;
+  padding: 10px 25px 10px 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fffcf8;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.filter-option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.filter-option small {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  color: #795f54;
+}
+
+.filter-option.is-selected {
+  border-color: var(--emerald-accent);
+  background: #f8f4ea;
+}
+
+.filter-option.is-disabled {
+  color: #795f54;
+  background: #f0e8e1;
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+.filter-option-check {
+  position: absolute;
+  top: 11px;
+  right: 8px;
+  width: 15px;
+  height: 15px;
+  color: var(--emerald-accent);
+}
+
+.filter-price-help,
+.filter-price-error {
+  margin-top: 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #795f54;
+}
+
+.filter-price-error {
+  color: #913f2b;
+}
+
+.filter-price-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.filter-price-fields label {
+  min-width: 0;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  color: #795f54;
+}
+
+.filter-price-fields input {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #fffcf8;
+  color: #3c2018;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+}
+
+.filter-price-fields input[aria-invalid='true'] {
+  border-color: #913f2b;
+}
+
+.filter-drawer-footer {
+  display: block;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 13px 20px max(18px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 20px 0;
+  background: #fff8f3;
+}
+
+.filter-drawer-footer p {
+  margin-bottom: 10px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  color: #795f54;
+}
+
+.filter-footer-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 10px;
+}
+
+.filter-drawer-footer button {
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+}
+
+.filter-drawer-footer .filter-clear {
+  background: var(--blush);
+}
+
+.filter-drawer-footer .filter-apply {
+  border-color: var(--terra);
+  background: var(--terra);
+  color: #fff8f3;
+}
+
+.filter-apply svg {
+  width: 16px;
+  height: 16px;
+}
+
+.filter-apply:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.filter-drawer button:focus-visible,
+.filter-group summary:focus-visible,
+.filter-price-fields input:focus {
+  outline: 2px solid var(--emerald-accent);
+  outline-offset: 3px;
+}
+
+.filter-option:focus-within {
+  outline: 2px solid var(--emerald-accent);
+  outline-offset: 2px;
+}
+
+.filter-drawer button:active:not(:disabled),
+.filter-option:active:not(.is-disabled) {
+  filter: brightness(0.96);
+}
+
+@keyframes filter-enter {
+  from {
+    transform: translateX(-18px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 600px) {
+  .filter-price-fields input {
+    font-size: 16px;
+  }
+
+  .filter-drawer {
+    width: 100%;
+    border-radius: 0;
+  }
+
+  .filter-drawer-footer {
+    border-radius: 0;
+  }
+
+  .filter-drawer-header,
+  .filter-scroll {
+    padding-inline: 16px;
+  }
+
+  .filter-drawer-footer {
+    padding-inline: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filter-drawer {
+    animation: none;
+  }
+
+  .filter-group summary > svg {
+    transition: none;
+  }
+}

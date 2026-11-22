@@ -1,0 +1,33 @@
+# Installed dependencies, generated builds and tool caches
+node_modules/
+/dist/
+/.vite/
+/.netlify/
+/coverage/
+*.tsbuildinfo
+
+# Local review evidence, instructions, tests and implementation notes
+/.qa/
+/.vscode/
+/AGENTS.md
+/design-qa.md
+/docs/
+/tests/
+/plans/
+/implementation-plans/
+/implementation-plan*.md
+/IMPLEMENTATION_PLAN*.md
+
+# Local environment files; keep shareable templates available to Git
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Logs and operating-system metadata
+*.log
+.DS_Store
+Thumbs.db
+
+# Keep src/, public/, package-lock.json and build configuration in Git.
+# The current build also requires .openai/hosting.json, worker/ and scripts/.
