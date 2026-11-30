@@ -13,39 +13,12 @@
   width: min(680px, 100%);
   height: min(570px, calc(var(--search-viewport-height, 100dvh) - 32px));
   overflow: hidden;
-  border: 1px solid #ffffffb8;
+  border: 1px solid #dfc7bc;
   border-radius: 32px;
   color: #3c2018;
-  box-shadow:
-    0 20px 70px #2f1b1438,
-    inset 0 1px 1px #fffc;
-  animation: search-arrive 180ms ease-out;
-}
-.search-glass-defs {
-  position: absolute;
-  width: 0;
-  height: 0;
-  pointer-events: none;
-}
-.search-glass-surface {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
   background: #fff8f3;
-}
-.search-glass-surface[data-glass='refraction'] {
-  background: #fff8f399;
-}
-.search-dialog:after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  border-radius: inherit;
-  box-shadow:
-    inset 1px 1px 1px #ffffffb3,
-    inset -1px -1px 1px #ffffff59;
+  box-shadow: 0 20px 70px #2f1b1438;
+  animation: search-arrive 180ms ease-out;
 }
 .search-content {
   position: relative;
@@ -296,12 +269,8 @@
 @media (forced-colors: active) {
   .search-dialog {
     border-color: CanvasText;
-    box-shadow: none;
-  }
-  .search-glass-surface {
     background: Canvas;
-  }
-  .search-dialog:after {
-    display: none;
+    color: CanvasText;
+    box-shadow: none;
   }
 }

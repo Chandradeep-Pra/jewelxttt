@@ -3,6 +3,8 @@ import { CaretDown } from '@phosphor-icons/react';
 import { PriceBreakup } from './PriceBreakup';
 
 export function ProductDetails({
+  estimate,
+  estimateLoading,
   product,
   activeTab,
   onTabChange,
@@ -113,7 +115,13 @@ export function ProductDetails({
         hidden={activeTab !== 'price'}
         tabIndex={0}
       >
-        <PriceBreakup product={product} onCalculator={onCalculator} onEnquire={onEnquire} />
+        <PriceBreakup
+          product={product}
+          estimate={estimate}
+          loading={estimateLoading}
+          onCalculator={onCalculator}
+          onEnquire={onEnquire}
+        />
       </div>
     </section>
   );

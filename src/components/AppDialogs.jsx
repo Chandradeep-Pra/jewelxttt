@@ -1,10 +1,10 @@
 import { useLayoutEffect, useRef } from 'react';
 import { ArrowRight, Camera, X } from '@phosphor-icons/react';
-import { sampleRates } from '../samplePricing';
-import { formatCurrency } from '../utils/formatCurrency';
 import { SampleCalculator } from './SampleCalculator';
+import { MetalRateDetails } from './MetalRates';
 
 export function AppDialogs({
+  metalRates,
   modal,
   onClose,
   onModalChange,
@@ -13,6 +13,8 @@ export function AppDialogs({
   onWeightChange,
   metal,
   onMetalChange,
+  purity,
+  onPurityChange,
   photo,
   onPhotoChange,
   onNotify,
@@ -84,27 +86,7 @@ export function AppDialogs({
         </button>
         {modal === 'rates' && (
           <>
-            <p className="eyebrow">A LITTLE CLARITY, BEFORE YOU CHOOSE</p>
-            <h2 id="dialog-title">Gold & silver rates</h2>
-            <p>
-              Illustrative rates for exploring the design preview. These are not live market prices.
-            </p>
-            <div className="rate">
-              <span>
-                Gold · 22kt<small>Per gram</small>
-              </span>
-              <strong>{formatCurrency(sampleRates.gold)}</strong>
-            </div>
-            <div className="rate">
-              <span>
-                Silver<small>Per gram</small>
-              </span>
-              <strong>{formatCurrency(sampleRates.silver)}</strong>
-            </div>
-            <p className="fine">
-              A live rate provider will supply current rates once connected. Your final quote also
-              includes applicable making charges, stones and taxes.
-            </p>
+            <MetalRateDetails rates={metalRates} />
             <button className="primary full" onClick={() => onModalChange('calculator')}>
               Explore the price calculator <ArrowRight />
             </button>
@@ -112,10 +94,13 @@ export function AppDialogs({
         )}
         {modal === 'calculator' && (
           <SampleCalculator
+            rates={metalRates}
             weight={weight}
             metal={metal}
+            purity={purity}
             onWeightChange={onWeightChange}
             onMetalChange={onMetalChange}
+            onPurityChange={onPurityChange}
             onEnquire={() => onModalChange('enquiry')}
           />
         )}

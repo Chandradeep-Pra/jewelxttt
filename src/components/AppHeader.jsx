@@ -1,9 +1,12 @@
 import { FlowerLotus, Heart, List, MagnifyingGlass, User, X } from '@phosphor-icons/react';
 import { JewelleryNavigation } from '../JewelleryNavigation';
 import { useCompactHeader } from '../useCompactHeader';
+import { MetalRateStrip } from './MetalRates';
 import './AppHeader.css';
 
 export function AppHeader({
+  metalRates,
+  onRates,
   products,
   category,
   menu,
@@ -24,6 +27,7 @@ export function AppHeader({
   return (
     <>
       <header className={`site-header${compact ? ' is-compact' : ''}`}>
+        <MetalRateStrip rates={metalRates} onOpen={onRates} />
         <div className="header-inner">
           <button
             className="icon mobile-menu"

@@ -1,24 +1,36 @@
 import { ArrowRight } from '@phosphor-icons/react';
-import { getSampleBreakup, sampleRates, validateSampleWeight } from '../samplePricing';
+import { sampleRates, validateSampleWeight } from '../samplePricing';
+import { calculatorPurities, getCalculatorRate, getLiveCalculatorPrice } from '../livePricing';
+import { formatMetalRate, formatRateDate, formatRateTime } from '../metalRates';
 import { formatCurrency, formatPaise } from '../utils/formatCurrency';
 import './PriceBreakup.css';
 
-export function SampleCalculator({ weight, metal, onWeightChange, onMetalChange, onEnquire }) {
+export function SampleCalculator({
+  rates,
+  weight,
+  metal,
+  purity,
+  onWeightChange,
+  onMetalChange,
+  onPurityChange,
+  onEnquire,
+}) {
   const error = validateSampleWeight(weight);
-  const price = getSampleBreakup(weight, metal);
+  const now = Date.now();
+  const reference = getCalculatorRate(metal, purity, rates, now);
+  const price = getLiveCalculatorPrice(weight, metal, purity, rates, now);
+  const quote = rates[metal.toLowerCase()]?.quote;
   return (
     <div className="sample-calculator">
       <p className="eyebrow">PLAN YOUR PERFECT PIECE</p>
       <h2 id="dialog-title">A clearer picture of price</h2>
-      <p className="fine">
-        Sample estimate only · not a current quotation. Exploring another weight does not change
-        catalogue estimates.
-      </p>
+      <p className="fine">Live metal rate · illustrative making charges and tax.</p>
       <div className="form-row">
         <label htmlFor="calculator-metal">
           Metal
           <select
             id="calculator-metal"
+            aria-label="Metal"
             value={metal}
             onChange={(event) => onMetalChange(event.target.value)}
           >
@@ -26,19 +38,62 @@ export function SampleCalculator({ weight, metal, onWeightChange, onMetalChange,
             <option>Silver</option>
           </select>
         </label>
-        <label htmlFor="calculator-weight">
-          Weight (grams)
-          <input
-            id="calculator-weight"
-            type="text"
-            inputMode="decimal"
-            value={weight}
-            aria-invalid={Boolean(error)}
-            aria-describedby={error ? 'calculator-weight-error' : 'calculator-range-help'}
-            onChange={(event) => onWeightChange(event.target.value)}
-          />
+        <label htmlFor="calculator-purity">
+          Purity
+          <select
+            id="calculator-purity"
+            aria-label="Purity"
+            value={purity}
+            onChange={(event) => onPurityChange(event.target.value)}
+          >
+            {calculatorPurities[metal].map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
         </label>
       </div>
+      <div className="calculator-live-rate" role="status">
+        {reference ? (
+          <>
+            <span>
+              {metal} · {reference.purity} ·{' '}
+              {purity === '24' ? 'Reference rate' : 'Purity-adjusted rate'}
+            </span>
+            <strong>{formatMetalRate(reference.rate)}/g</strong>
+            <small>
+              Gold-API.com · {formatRateDate(reference.updatedAt)} ·{' '}
+              {formatRateTime(reference.updatedAt)}
+            </small>
+          </>
+        ) : (
+          <>
+            <span>
+              {rates.loading
+                ? `Loading live ${metal.toLowerCase()} rate…`
+                : `Waiting for a current ${metal.toLowerCase()} rate. Calculation paused.`}
+            </span>
+            {quote && (
+              <small>
+                Last update · {formatRateDate(quote.updatedAt)} · {formatRateTime(quote.updatedAt)}
+              </small>
+            )}
+          </>
+        )}
+      </div>
+      <label htmlFor="calculator-weight" className="calculator-weight-field">
+        Weight (grams)
+        <input
+          id="calculator-weight"
+          type="text"
+          inputMode="decimal"
+          value={weight}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? 'calculator-weight-error' : 'calculator-range-help'}
+          onChange={(event) => onWeightChange(event.target.value)}
+        />
+      </label>
       {error && (
         <p className="calculator-error" id="calculator-weight-error" role="alert">
           {error}
@@ -61,7 +116,7 @@ export function SampleCalculator({ weight, metal, onWeightChange, onMetalChange,
       {price && (
         <>
           <div className="price-line">
-            <span>Illustrative metal value</span>
+            <span>Metal value</span>
             <span>{formatPaise(price.basePaise)}</span>
           </div>
           <div className="price-line">
@@ -77,16 +132,14 @@ export function SampleCalculator({ weight, metal, onWeightChange, onMetalChange,
             <span>{formatPaise(price.taxPaise)}</span>
           </div>
           <div className="price-line total" aria-live="polite" aria-atomic="true">
-            <span>Sample total (rounded)</span>
+            <span>Estimated total (rounded)</span>
             <strong>{formatCurrency(price.totalRupees)}</strong>
           </div>
         </>
       )}
       <p className="fine">
-        Assumes the entered weight is metal for this illustration; it is not verified net metal
-        weight. Stones are not estimated and additional wastage is excluded. Sample rates: gold{' '}
-        {formatCurrency(sampleRates.gold)}/g; silver {formatCurrency(sampleRates.silver)}/g. Final
-        quotes vary.
+        Entered weight is treated as metal. Stones and additional wastage are excluded. Final quotes
+        vary.
       </p>
       <button className="primary full" disabled={!price} onClick={onEnquire}>
         Ask for an exact quote <ArrowRight aria-hidden="true" />

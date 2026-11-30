@@ -1,5 +1,5 @@
-import { useState, useRef, useCallback } from 'react';
-import { Check } from '@phosphor-icons/react';
+import { useState, useRef, useCallback, useEffect } from 'react';
+import { Check, Gift } from '@phosphor-icons/react';
 import './styles.css';
 import { MobileNavigation } from './MobileNavigation';
 import { HeroCarousel } from './HeroCarousel';
@@ -12,8 +12,14 @@ import { Catalogue } from './components/Catalogue';
 import { AppDialogs } from './components/AppDialogs';
 import { ProductPage } from './components/ProductPage';
 import { SearchDialog } from './components/SearchDialog';
+import { useMetalRates } from './useMetalRates';
+import { calculatorSelectionFor } from './livePricing';
+import { useRewardCampaign } from './useRewardCampaign';
+import { RewardWheelDialog } from './components/RewardWheelDialog';
 
-export function App() {
+export function App({ startupActive = false }) {
+  const metalRates = useMetalRates();
+  const rewards = useRewardCampaign();
   const [category, setCategory] = useState('All Jewellery'),
     [search, setSearch] = useState(''),
     [wishlist, setWishlist] = useState([]),
@@ -25,9 +31,12 @@ export function App() {
     [toast, setToast] = useState(''),
     [weight, setWeight] = useState(10),
     [metal, setMetal] = useState('Gold'),
+    [purity, setPurity] = useState('22'),
     [photo, setPhoto] = useState(null),
     [demoUser, setDemoUser] = useState('');
   const catalogue = useRef(null);
+  const rewardLauncher = useRef(null);
+  const rewardOpener = useRef(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const closeSearch = useCallback(() => setSearchOpen(false), []);
   const [navigationIds, setNavigationIds] = useState(null),
@@ -48,6 +57,12 @@ export function App() {
     catalogueFilters.close();
   }, [catalogueFilters.close]);
   const productPage = useProductPage(products, catalogue, closeForProductNavigation);
+  const wasStarting = useRef(startupActive);
+  useEffect(() => {
+    if (wasStarting.current && !startupActive && productPage.product)
+      document.getElementById('product-title')?.focus({ preventScroll: true });
+    wasStarting.current = startupActive;
+  }, [startupActive, productPage.product]);
   const closeMobileMenu = useCallback(() => setMenu(false), []);
   const signInFromMenu = useCallback(() => {
     setMenu(false);
@@ -109,7 +124,9 @@ export function App() {
   const detail = (p) => {
     setSelected(p);
     setWeight(p.weight);
-    setMetal(p.category === 'Silver' ? 'Silver' : 'Gold');
+    const selection = calculatorSelectionFor(p.metal);
+    setMetal(selection.metal);
+    setPurity(selection.purity);
     productPage.open(p);
   };
   let filtered = [...catalogueFilters.designs];
@@ -124,6 +141,64 @@ export function App() {
   const shown = isHome ? filtered.slice(0, 4) : filtered;
 
   const closeDialog = useCallback(() => setModal(null), []);
+  const openRewards = useCallback(
+    (event) => {
+      rewardOpener.current =
+        event?.currentTarget ??
+        (document.activeElement === document.body
+          ? rewardLauncher.current
+          : document.activeElement);
+      setSearchOpen(false);
+      setMenu(false);
+      catalogueFilters.close();
+      rewards.markSeen();
+      setModal('rewards');
+    },
+    [catalogueFilters.close, rewards.markSeen],
+  );
+  useEffect(() => {
+    if (
+      startupActive ||
+      !rewards.available ||
+      rewards.seen ||
+      !isHome ||
+      productPage.product ||
+      modal ||
+      menu ||
+      searchOpen ||
+      catalogueFilters.open
+    )
+      return;
+    let timer;
+    const schedule = () => {
+      clearTimeout(timer);
+      if (document.hidden) return;
+      timer = setTimeout(() => {
+        const editing = document.activeElement?.matches(
+          'input,textarea,select,[contenteditable="true"]',
+        );
+        if (!document.hidden && !editing) openRewards();
+      }, rewards.campaign.autoOpenAfterMs);
+    };
+    schedule();
+    document.addEventListener('visibilitychange', schedule);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', schedule);
+    };
+  }, [
+    startupActive,
+    rewards.available,
+    rewards.seen,
+    rewards.campaign,
+    isHome,
+    productPage.product,
+    modal,
+    menu,
+    searchOpen,
+    catalogueFilters.open,
+    openRewards,
+  ]);
   const goHome = () => {
     productPage.dismiss();
     setCollectionReturn(null);
@@ -204,7 +279,9 @@ export function App() {
     if (!product) return;
     setSelected(product);
     setWeight(product.weight);
-    setMetal(product.metal.includes('Gold') ? 'Gold' : 'Silver');
+    const selection = calculatorSelectionFor(product.metal);
+    setMetal(selection.metal);
+    setPurity(selection.purity);
     if (type === 'tryon') setPhoto(null);
     setModal(type);
   };
@@ -223,6 +300,8 @@ export function App() {
         {productPage.product ? 'Skip to product' : 'Skip to jewellery'}
       </a>
       <AppHeader
+        metalRates={metalRates}
+        onRates={() => setModal('rates')}
         products={products}
         category={category}
         menu={menu}
@@ -253,6 +332,7 @@ export function App() {
         <HeroCarousel
           onBrowse={browse}
           suspended={
+            startupActive ||
             menu ||
             Boolean(modal) ||
             catalogueFilters.open ||
@@ -290,6 +370,7 @@ export function App() {
       </main>
       {productPage.product && (
         <ProductPage
+          rates={metalRates}
           key={productPage.product.id}
           product={productPage.product}
           saved={wishlist.includes(productPage.product.id)}
@@ -316,19 +397,45 @@ export function App() {
         </div>
       )}
       <AppDialogs
-        modal={modal}
+        metalRates={metalRates}
+        modal={modal === 'rewards' ? null : modal}
         onClose={closeDialog}
         onModalChange={setModal}
         selected={selected}
         weight={weight}
         onWeightChange={setWeight}
         metal={metal}
-        onMetalChange={setMetal}
+        onMetalChange={(value) => {
+          setMetal(value);
+          setPurity(value === 'Gold' ? '22' : '925');
+        }}
+        purity={purity}
+        onPurityChange={setPurity}
         photo={photo}
         onPhotoChange={setPhoto}
         onNotify={notify}
         onSignIn={signIn}
       />
+      {rewards.available && (
+        <button
+          ref={rewardLauncher}
+          className={`reward-launcher${productPage.product ? ' above-enquiry' : ''}`}
+          onClick={openRewards}
+          hidden={Boolean(modal) || menu || searchOpen || catalogueFilters.open}
+          aria-haspopup="dialog"
+          aria-controls="reward-dialog"
+        >
+          <Gift aria-hidden="true" weight="light" />
+          {rewards.award ? 'Your reward' : 'A little surprise'}
+        </button>
+      )}
+      {modal === 'rewards' && rewards.available && (
+        <RewardWheelDialog
+          controller={rewards}
+          onClose={closeDialog}
+          returnFocus={rewardOpener.current}
+        />
+      )}
       {searchOpen && (
         <SearchDialog
           products={products}

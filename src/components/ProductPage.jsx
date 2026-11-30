@@ -8,13 +8,22 @@ import {
   MagnifyingGlassPlus,
   Scales,
 } from '@phosphor-icons/react';
-import { samplePriceFor } from '../samplePricing';
+import { calculatorSelectionFor, getLiveCalculatorPrice } from '../livePricing';
 import { formatCurrency } from '../utils/formatCurrency';
 import { ProductImageZoom } from './ProductImageZoom';
 import { ProductDetails } from './ProductDetails';
 import './ProductPage.css';
 
-export function ProductPage({ product, saved, onBack, onSave, onEnquire, onCalculator, onTryOn }) {
+export function ProductPage({
+  rates,
+  product,
+  saved,
+  onBack,
+  onSave,
+  onEnquire,
+  onCalculator,
+  onTryOn,
+}) {
   const [zoom, setZoom] = useState(false);
   const [detailTab, setDetailTab] = useState('details');
   const detailsSection = useRef(null);
@@ -44,7 +53,13 @@ export function ProductPage({ product, saved, onBack, onSave, onEnquire, onCalcu
     return () => observer.disconnect();
   }, []);
   const code = `RJ-${String(product.id).padStart(3, '0')}`;
-  const amount = formatCurrency(samplePriceFor(product));
+  const { metal, purity } = calculatorSelectionFor(product.metal);
+  const estimate = getLiveCalculatorPrice(product.weight, metal, purity, rates);
+  const amount = estimate
+    ? formatCurrency(estimate.totalRupees)
+    : rates.loading
+      ? 'Loading estimate…'
+      : 'Estimate unavailable';
 
   return (
     <main className="product-page">
@@ -67,7 +82,13 @@ export function ProductPage({ product, saved, onBack, onSave, onEnquire, onCalcu
           <h1 id="product-title" tabIndex={-1}>
             {product.name}
           </h1>
-          <p className="product-page-price">{amount}</p>
+          <p
+            className="product-page-price"
+            aria-label={`Estimated price: ${amount}`}
+            aria-live="polite"
+          >
+            {amount}
+          </p>
           <span className="featured-emerald-rule" aria-hidden="true" />
         </div>
         <figure className="product-page-gallery">
@@ -121,6 +142,8 @@ export function ProductPage({ product, saved, onBack, onSave, onEnquire, onCalcu
         </section>
       </div>
       <ProductDetails
+        estimate={estimate}
+        estimateLoading={rates.loading}
         product={product}
         activeTab={detailTab}
         onTabChange={setDetailTab}
@@ -134,8 +157,8 @@ export function ProductPage({ product, saved, onBack, onSave, onEnquire, onCalcu
         aria-label="Design enquiry"
       >
         <div>
-          <strong>{amount}</strong>
-          <span>Sample estimate</span>
+          <strong>{estimate ? amount : rates.loading ? 'Loading…' : 'Unavailable'}</strong>
+          <span>Estimated price</span>
         </div>
         <p>
           {product.metal}

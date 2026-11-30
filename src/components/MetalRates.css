@@ -1,0 +1,172 @@
+.metal-rate-strip {
+  position: relative;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  width: 100%;
+  height: var(--metal-rate-height);
+  padding: 0 4%;
+  background: #fff8f3;
+  color: #3c2018;
+  font:
+    12px 'DM Sans',
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.metal-rate-strip::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: #126344 url('/assets/banners/emerald-square.webp') center / 60px 60px repeat-x;
+  box-shadow: 0 1px 3px #12634433;
+}
+.metal-rate-strip:hover {
+  background-color: #fcf0e8;
+}
+.metal-rate-context,
+.metal-rate-updated {
+  color: #795f54;
+}
+.metal-rate-quotes {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+.metal-rate-quote {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+}
+.metal-rate-quote strong {
+  font-weight: 600;
+}
+.metal-rate-quote small {
+  font-size: 11px;
+  font-weight: 400;
+  margin-left: 2px;
+}
+.metal-rate-name {
+  color: #795f54;
+}
+.metal-rate-marker {
+  font-size: 10px;
+  font-weight: 400;
+  color: #795f54;
+}
+.metal-rate-updated {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+}
+.metal-rate-updated svg {
+  width: 15px;
+  height: 15px;
+}
+.metal-rate-description {
+  margin-bottom: 12px;
+}
+.metal-rate-details {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.metal-rate-details > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 0;
+  border-bottom: 1px solid #dfc7bc;
+}
+.metal-rate-details dt {
+  font:
+    26px 'Cormorant Garamond',
+    serif;
+}
+.metal-rate-details dd {
+  margin: 0;
+  text-align: right;
+}
+.metal-rate-details strong {
+  font:
+    600 22px 'Cormorant Garamond',
+    serif;
+}
+.metal-rate-details small {
+  display: block;
+  margin-top: 6px;
+  color: #795f54;
+  font:
+    11px/1.6 'DM Sans',
+    sans-serif;
+}
+.metal-rate-source a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 1100px) {
+  .metal-rate-context {
+    display: none;
+  }
+}
+@media (max-width: 950px) {
+  .metal-rate-strip {
+    justify-content: center;
+  }
+  .metal-rate-updated {
+    display: none;
+  }
+  .metal-rate-quotes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: min(460px, 100%);
+    gap: 12px;
+  }
+  .metal-rate-quote {
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+  }
+  .metal-rate-name {
+    font-size: 10px;
+  }
+  .metal-rate-quotes > :last-child {
+    border-left: 1px solid #dfc7bc;
+  }
+  .metal-rate-marker {
+    font-size: 9px;
+  }
+}
+@media (max-width: 360px) {
+  .metal-rate-strip {
+    padding-inline: 8px;
+  }
+  .metal-rate-quote strong {
+    font-size: 11px;
+  }
+  .metal-rate-quote small,
+  .metal-rate-marker {
+    font-size: 9px;
+  }
+}
+@media (forced-colors: active) {
+  .metal-rate-strip {
+    color: ButtonText;
+    background: ButtonFace;
+    border-bottom: 1px solid ButtonText;
+  }
+  .metal-rate-strip::after {
+    display: none;
+  }
+  .metal-rate-context,
+  .metal-rate-updated,
+  .metal-rate-name,
+  .metal-rate-marker {
+    color: ButtonText;
+  }
+}

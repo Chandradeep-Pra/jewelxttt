@@ -2,7 +2,6 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowRight, MagnifyingGlass, X } from '@phosphor-icons/react';
 import { matchesSearch } from '../catalogueSearch';
-import { LiquidGlassSurface } from './LiquidGlassSurface';
 import './SearchDialog.css';
 
 export function SearchDialog({ products, initialQuery, onClose, onSearch, onChoose }) {
@@ -68,7 +67,6 @@ export function SearchDialog({ products, initialQuery, onClose, onSearch, onChoo
         aria-labelledby="search-title"
         ref={dialog}
       >
-        <LiquidGlassSurface />
         <div className="search-content">
           <div className="search-dialog-heading">
             <h2 id="search-title">Search jewellery</h2>

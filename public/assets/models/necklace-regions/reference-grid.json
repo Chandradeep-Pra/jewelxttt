@@ -1,0 +1,246 @@
+{
+  "source": "/assets/necklace.png",
+  "sourceSize": [
+    1254,
+    1254
+  ],
+  "construction": "Complete ornaments retain shared coordinates across region boundaries. Empty cells contain no fabricated jewellery.",
+  "regions": [
+    {
+      "id": "A1",
+      "sourcePixels": [
+        0,
+        0,
+        314,
+        314
+      ],
+      "wholeOrnaments": true,
+      "detailPriority": "visible front",
+      "closeupReview": "Background only; no invented jewellery.",
+      "triangles": 0,
+      "model": null
+    },
+    {
+      "id": "A2",
+      "sourcePixels": [
+        314,
+        0,
+        627,
+        314
+      ],
+      "wholeOrnaments": true,
+      "detailPriority": "visible front",
+      "closeupReview": "Braided chain, ribbed gold ferrules, pearl rows and green collar beads; routed behind the bust.",
+      "triangles": 61052,
+      "model": "/assets/models/necklace-regions/A2.glb",
+      "bytes": 255520
+    },
+    {
+      "id": "A3",
+      "sourcePixels": [
+        627,
+        0,
+        941,
+        314
+      ],
+      "wholeOrnaments": true,
+      "detailPriority": "visible front",
+      "closeupReview": "Mirrored chain and collars, central rear clasp.",
+      "triangles": 61340,
+      "model": "/assets/models/necklace-regions/A3.glb",
+      "bytes": 256604
+    },
+    {
+      "id": "A4",
+      "sourcePixels": [
+        941,
+        0,
+        1254,
+        314
+      ],
+      "wholeOrnaments": true,
+      "detailPriority": "visible front",
+      "closeupReview": "Background at the upper right; neighbouring whole links may cross this boundary.",
+      "triangles": 0,
+      "model": null
+    },
+    {
+      "id": "B1",
+      "sourcePixels": [
+        0,
+        314,
+        314,
+        627
+      ],
+      "wholeOrnaments": true,
+      "detailPriority": "visible front",
+      "closeupReview": "Rolled kundan rims, outer seed beads, oval suspension links and rounded drop caps.",
+      "triangles": 144640,
+      "model": "/assets/models/necklace-regions/B1.glb",
+      "bytes": 737688
+    },
+    {
+      "id": "B2",
+      "sourcePixels": [
+        314,
+        314,
+        627,
+        627
+      ],
+      "wholeOrnaments": true,
+      "detailPriority": "visible front",
+      "closeupReview": "Inner shoulder edge: stepped settings and short rounded gold joins.",
+      "triangles": 6108,
+      "model": "/assets/models/necklace-regions/B2.glb",
+      "bytes": 43288
+    },
+    {
+      "id": "B3",
+      "sourcePixels": [
+        627,
+        314,
+        941,
+        627
+      ],
+      "wholeOrnaments": true,
+      "detailPriority": "visible front",
+      "closeupReview": "Mirrored inner shoulder edge and gold joins.",
+      "triangles": 6108,
+      "model": "/assets/models/necklace-regions/B3.glb",
+      "bytes": 43256
+    },
+    {
+      "id": "B4",
+      "sourcePixels": [
+        941,
+        314,
+        1254,
+        627
+      ],
+      "wholeOrnaments": true,
+      "detailPriority": "visible front",
+      "closeupReview": "Mirrored shoulder settings, seed beads, suspension links and caps.",
+      "triangles": 144640,
+      "model": "/assets/models/necklace-regions/B4.glb",
+      "bytes": 737528
+    },
+    {
+      "id": "C1",
+      "sourcePixels": [
+        0,
+        627,
+        314,
+        941
+      ],
+      "wholeOrnaments": true,
+      "detailPriority": "visible front",
+      "closeupReview": "Large teardrop motifs with double gold rails, small white rim stones and pearl links.",
+      "triangles": 43768,
+      "model": "/assets/models/necklace-regions/C1.glb",
+      "bytes": 219544
+    },
+    {
+      "id": "C2",
+      "sourcePixels": [
+        314,
+        627,
+        627,
+        941
+      ],
+      "wholeOrnaments": true,
+      "detailPriority": "visible front",
+      "closeupReview": "Front teardrop clusters, leaf-shaped satellites, fine white rim stones and central rosette edge.",
+      "triangles": 217036,
+      "model": "/assets/models/necklace-regions/C2.glb",
+      "bytes": 1085008
+    },
+    {
+      "id": "C3",
+      "sourcePixels": [
+        627,
+        627,
+        941,
+        941
+      ],
+      "wholeOrnaments": true,
+      "detailPriority": "visible front",
+      "closeupReview": "Centred rosette and mirrored front clusters; engraved separators between rim stones.",
+      "triangles": 261680,
+      "model": "/assets/models/necklace-regions/C3.glb",
+      "bytes": 1335408
+    },
+    {
+      "id": "C4",
+      "sourcePixels": [
+        941,
+        627,
+        1254,
+        941
+      ],
+      "wholeOrnaments": true,
+      "detailPriority": "visible front",
+      "closeupReview": "Mirrored outer clusters, pearl links, green drop caps and terminal gold beads.",
+      "triangles": 43768,
+      "model": "/assets/models/necklace-regions/C4.glb",
+      "bytes": 219500
+    },
+    {
+      "id": "D1",
+      "sourcePixels": [
+        0,
+        941,
+        314,
+        1254
+      ],
+      "wholeOrnaments": true,
+      "detailPriority": "visible front",
+      "closeupReview": "Background only; no invented jewellery.",
+      "triangles": 0,
+      "model": null
+    },
+    {
+      "id": "D2",
+      "sourcePixels": [
+        314,
+        941,
+        627,
+        1254
+      ],
+      "wholeOrnaments": true,
+      "detailPriority": "visible front",
+      "closeupReview": "Lower fringe: seed pearls, oval link rings, green drop caps and round gold terminals.",
+      "triangles": 13220,
+      "model": "/assets/models/necklace-regions/D2.glb",
+      "bytes": 72476
+    },
+    {
+      "id": "D3",
+      "sourcePixels": [
+        627,
+        941,
+        941,
+        1254
+      ],
+      "wholeOrnaments": true,
+      "detailPriority": "visible front",
+      "closeupReview": "Mirrored lower fringe and the centred emerald drop.",
+      "triangles": 19696,
+      "model": "/assets/models/necklace-regions/D3.glb",
+      "bytes": 106596
+    },
+    {
+      "id": "D4",
+      "sourcePixels": [
+        941,
+        941,
+        1254,
+        1254
+      ],
+      "wholeOrnaments": true,
+      "detailPriority": "visible front",
+      "closeupReview": "Background only; no invented jewellery.",
+      "triangles": 0,
+      "model": null
+    }
+  ]
+}

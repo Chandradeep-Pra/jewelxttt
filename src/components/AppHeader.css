@@ -1,7 +1,8 @@
 :root {
   scrollbar-gutter: stable;
-  --site-header-reserved-height: 150px;
-  --site-header-compact-height: 72px;
+  --metal-rate-height: 44px;
+  --site-header-reserved-height: calc(150px + var(--metal-rate-height));
+  --site-header-compact-height: calc(72px + var(--metal-rate-height));
 }
 
 header.site-header {
@@ -119,7 +120,7 @@ header.site-header {
   pointer-events: none;
 }
 .site-header .mega-menu {
-  max-height: calc(100dvh - 150px);
+  max-height: calc(100dvh - var(--site-header-reserved-height));
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -135,8 +136,8 @@ header.site-header {
 
 @media (max-width: 950px) {
   :root {
-    --site-header-reserved-height: 118px;
-    --site-header-compact-height: 64px;
+    --site-header-reserved-height: calc(118px + var(--metal-rate-height));
+    --site-header-compact-height: calc(64px + var(--metal-rate-height));
   }
   header.site-header {
     position: fixed;
