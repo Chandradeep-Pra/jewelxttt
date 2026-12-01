@@ -2,8 +2,12 @@ import { ArrowRight } from '@phosphor-icons/react';
 import { formatMetalRate, formatRateDate, formatRateTime, rateIsStale } from '../metalRates';
 import './MetalRates.css';
 
-function quoteText(metal, loading) {
-  return metal.quote ? formatMetalRate(metal.quote.perGram) : loading ? 'Loading…' : 'Unavailable';
+function quoteText(metal, loading, key) {
+  return metal.quote
+    ? formatMetalRate(metal.quote.perGram * (key === 'gold' ? 22 / 24 : 1))
+    : loading
+      ? 'Loading…'
+      : 'Unavailable';
 }
 
 export function MetalRateStrip({ rates, onOpen }) {
@@ -27,7 +31,7 @@ export function MetalRateStrip({ rates, onOpen }) {
       type="button"
       onClick={onOpen}
       aria-haspopup="dialog"
-      aria-label={`Gold and silver reference rates in INR. Gold ${quoteText(rates.gold, rates.loading)}${rates.gold.quote ? ' per gram' : ''}. Silver ${quoteText(rates.silver, rates.loading)}${rates.silver.quote ? ' per gram' : ''}. ${status}. Open rate details.`}
+      aria-label={`Gold and silver reference rates in INR. Gold - 22kt ${quoteText(rates.gold, rates.loading, 'gold')}${rates.gold.quote ? ' per gram' : ''}. Silver ${quoteText(rates.silver, rates.loading, 'silver')}${rates.silver.quote ? ' per gram' : ''}. ${status}. Open rate details.`}
     >
       <span className="metal-rate-context">Reference rates · INR</span>
       <span className="metal-rate-quotes">
@@ -37,11 +41,11 @@ export function MetalRateStrip({ rates, onOpen }) {
           return (
             <span className="metal-rate-quote" key={key}>
               <span className="metal-rate-name">
-                {key === 'gold' ? 'Gold' : 'Silver'}
+                {key === 'gold' ? 'Gold - 22kt' : 'Silver'}
                 {lastKnown && <span className="metal-rate-marker"> · Last known</span>}
               </span>
               <strong>
-                {quoteText(metal, rates.loading)}
+                {quoteText(metal, rates.loading, key)}
                 {metal.quote && <small>/g</small>}
               </strong>
             </span>
@@ -71,9 +75,9 @@ export function MetalRateDetails({ rates }) {
           const stale = rateIsStale(metal.quote, metal.failed, rates.now);
           return (
             <div key={key}>
-              <dt>{key === 'gold' ? 'Gold' : 'Silver'}</dt>
+              <dt>{key === 'gold' ? 'Gold - 22kt' : 'Silver'}</dt>
               <dd>
-                <strong>{quoteText(metal, rates.loading)}</strong>
+                <strong>{quoteText(metal, rates.loading, key)}</strong>
                 {metal.quote && (
                   <small>
                     {stale ? 'Last known' : 'Updated'} · {formatRateDate(metal.quote.updatedAt)}

@@ -2,7 +2,6 @@ import {
   ArrowLeft,
   ArrowRight,
   Camera,
-  CaretDown,
   CaretRight,
   Heart,
   Scales,
@@ -12,7 +11,14 @@ import {
 import { useRef } from 'react';
 import { ProductCard } from './ProductCard';
 import { FilterDrawer } from './FilterDrawer';
+import { SortMenu } from './SortMenu';
 import './CategoryResults.css';
+
+const sortOptions = [
+  { value: 'featured', label: 'Featured' },
+  { value: 'az', label: 'Name: A–Z' },
+  { value: 'weight', label: 'Weight: low to high' },
+];
 
 export function CategoryResults({
   category,
@@ -98,19 +104,7 @@ export function CategoryResults({
               <ArrowLeft aria-hidden="true" /> All jewellery
             </button>
           </div>
-          <label className="category-sort">
-            <span className="category-sort-label">Sort by</span>
-            <select
-              aria-label="Sort jewellery"
-              value={sort}
-              onChange={(event) => onSort(event.target.value)}
-            >
-              <option value="featured">Featured</option>
-              <option value="az">Name: A–Z</option>
-              <option value="weight">Weight: low to high</option>
-            </select>
-            <CaretDown aria-hidden="true" />
-          </label>
+          <SortMenu value={sort} onChange={onSort} options={sortOptions} />
         </div>
 
         {hasFilters && (

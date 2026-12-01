@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { ArrowRight, Camera, X } from '@phosphor-icons/react';
 import { SampleCalculator } from './SampleCalculator';
 import { MetalRateDetails } from './MetalRates';
@@ -21,41 +22,40 @@ export function AppDialogs({
   onSignIn,
 }) {
   const closeRef = useRef(null);
-  const overlayRef = useRef(null);
+  const dialogRef = useRef(null);
   const isOpen = Boolean(modal);
   useLayoutEffect(() => {
     if (!isOpen) return;
     const old = document.activeElement;
-    const overflow = document.body.style.overflow;
-    const siblings = [...document.getElementById('root').children]
-      .filter((element) => element !== overlayRef.current)
-      .map((element) => [element, element.inert]);
-    siblings.forEach(([element]) => {
-      element.inert = true;
-    });
+    const app = document.getElementById('root');
+    const previousInert = app?.inert;
+    const overflow = document.documentElement.style.overflow;
+    if (app) app.inert = true;
     const fn = (e) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
       if (e.key === 'Tab') {
-        const el = document.querySelector('.dialog');
-        const f = [...el.querySelectorAll('button,input,select,textarea,a[href]')].filter(
-          (x) => !x.disabled && x.getClientRects().length,
-        );
-        if (e.shiftKey && document.activeElement === f[0]) {
+        const el = dialogRef.current;
+        const f = [
+          ...el.querySelectorAll('button,input,select,textarea,a[href],[tabindex]'),
+        ].filter((x) => !x.disabled && x.tabIndex >= 0 && x.getClientRects().length);
+        const outside = !f.includes(document.activeElement);
+        if (e.shiftKey && (document.activeElement === f[0] || outside)) {
           e.preventDefault();
           f.at(-1)?.focus();
-        } else if (!e.shiftKey && document.activeElement === f.at(-1)) {
+        } else if (!e.shiftKey && (document.activeElement === f.at(-1) || outside)) {
           e.preventDefault();
           f[0]?.focus();
         }
       }
     };
     document.addEventListener('keydown', fn);
-    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
     return () => {
-      document.body.style.overflow = overflow;
-      siblings.forEach(([element, inert]) => {
-        element.inert = inert;
-      });
+      document.documentElement.style.overflow = overflow;
+      if (app) app.inert = previousInert;
       document.removeEventListener('keydown', fn);
       if (old?.isConnected) old.focus({ preventScroll: true });
     };
@@ -67,16 +67,22 @@ export function AppDialogs({
   if (!modal) return null;
   const inquiry = `Hello, I would like to enquire about ${selected.name} (${selected.metal}, design RJ-${String(selected.id).padStart(3, '0')}). Please share availability, current price and details.`;
 
-  return (
+  return createPortal(
     <div
       className="overlay"
-      ref={overlayRef}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <section className="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+      <section
+        className="dialog"
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="dialog-title"
+      >
         <button
+          type="button"
           className="close icon"
           ref={closeRef}
           aria-label="Close dialog"
@@ -206,6 +212,7 @@ export function AppDialogs({
           </>
         )}
       </section>
-    </div>
+    </div>,
+    document.body,
   );
 }
