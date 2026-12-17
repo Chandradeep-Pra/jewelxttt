@@ -1,25 +1,35 @@
 import { ArrowRight, FlowerLotus } from '@phosphor-icons/react';
-import { categories } from '../data/catalogue';
+import { categories as defaultCategories } from '../data/catalogue';
+import { defaultCategoryHeading, defaultStory, defaultFooter } from '../data/homepage';
 
-export function CategorySection({ category, onBrowse }) {
+export function CategorySection({
+  category,
+  onBrowse,
+  items = defaultCategories,
+  title = defaultCategoryHeading,
+}) {
   return (
     <section className="categories">
       <div className="section-heading">
         <h2>
-          What catches your eye? <FlowerLotus weight="thin" />
+          {title} <FlowerLotus weight="thin" />
         </h2>
         <button className="text-link" onClick={() => onBrowse()}>
           View all <ArrowRight />
         </button>
       </div>
       <div className="category-grid">
-        {categories.map(([name, img]) => (
+        {items.map(([name, img, id]) => (
           <button
-            key={name}
+            key={id ?? name}
             className={'category ' + (category === name ? 'selected' : '')}
-            onClick={() => onBrowse(name)}
+            onClick={() => onBrowse(name, id)}
           >
-            <img src={'/assets/' + img} alt={name + ' collection'} loading="eager" />
+            <img
+              src={img ? (img.startsWith('/') ? img : '/assets/' + img) : undefined}
+              alt={name + ' collection'}
+              loading="eager"
+            />
             <span>{name}</span>
           </button>
         ))}
@@ -27,38 +37,45 @@ export function CategorySection({ category, onBrowse }) {
     </section>
   );
 }
-export function StorySection({ onBrowse }) {
+export function StorySection({ onBrowse, content = defaultStory }) {
   return (
     <section className="story">
       <h2>
-        Rooted in tradition.
-        <br />
-        Made for your story.
+        {content.heading[0]}
+        {content.heading[1] && (
+          <>
+            <br />
+            {content.heading[1]}
+          </>
+        )}
       </h2>
       <p>
-        From a little everyday joy to the celebrations of a lifetime,
-        <br />
-        find jewellery that becomes a part of you.
+        {content.description[0]}
+        {content.description[1] && (
+          <>
+            <br />
+            {content.description[1]}
+          </>
+        )}
       </p>
-      <button className="text-link" onClick={() => onBrowse('Bridal')}>
-        Explore our bridal edit <ArrowRight />
+      <button className="text-link" onClick={() => onBrowse(content.category)}>
+        {content.action} <ArrowRight />
       </button>
     </section>
   );
 }
-export function AppFooter({ onEnquire }) {
+export function AppFooter({ onEnquire, content = defaultFooter }) {
   return (
     <footer>
       <div className="footer-brand">
-        RAJWADA<small>JEWELLERS</small>
+        {content.brand}
+        <small>{content.subtitle}</small>
       </div>
-      <p>Indian heritage. Your story.</p>
+      <p>{content.tagline}</p>
       <button onClick={onEnquire}>
-        Let’s find your perfect piece <ArrowRight />
+        {content.action} <ArrowRight />
       </button>
-      <small className="demo-note">
-        Design preview · Illustrative collection and sample pricing
-      </small>
+      <small className="demo-note">{content.note}</small>
     </footer>
   );
 }

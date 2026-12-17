@@ -2,50 +2,9 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight } from '@phosphor-icons/react';
 import { EmeraldIndicator } from './EmeraldIndicator';
 
-const slides = [
-  {
-    id: 'heritage',
-    name: 'Heritage',
-    image: 'heritage.webp',
-    alt: 'Traditional gold bangles and a polki ring worn with a peach silk sari',
-    heading: ['Precious,', 'in every moment.'],
-    description: 'Timeless Marwari craftsmanship, for today’s moments and tomorrow’s heirlooms.',
-    action: 'Explore designs',
-    category: 'All Jewellery',
-  },
-  {
-    id: 'bridal',
-    name: 'Bridal polki',
-    image: 'bridal-polki.webp',
-    alt: 'A gold polki necklace with emerald drops and pearls on a peach silk display',
-    heading: ['Heirlooms,', 'for your forever.'],
-    description: 'Polki, pearls and emerald accents for your wedding story.',
-    action: 'Explore bridal',
-    category: 'Bridal',
-  },
-  {
-    id: 'gold',
-    name: 'Gold heirlooms',
-    image: 'gold-heirlooms.webp',
-    alt: 'Intricate gold bangles with ruby and emerald accents on warm sandstone and silk',
-    heading: ['Gold,', 'with a story.'],
-    description: 'Intricate Marwari craftsmanship, made to be passed down.',
-    action: 'Explore gold',
-    category: 'Gold',
-  },
-  {
-    id: 'silver',
-    name: 'Everyday silver',
-    image: 'everyday-silver.webp',
-    alt: 'A pair of engraved silver jhumkas on pale stone with soft peach silk',
-    heading: ['A little silver.', 'Everyday joy.'],
-    description: 'Engraved jhumkas with an Indian soul, for the everyday.',
-    action: 'Explore silver',
-    category: 'Silver',
-  },
-];
+import { defaultBanners } from './data/homepage';
 
-export function HeroCarousel({ onBrowse, suspended = false }) {
+export function HeroCarousel({ onBrowse, onAction, banners = defaultBanners, suspended = false }) {
   const [{ active, previous }, setSlide] = useState({ active: 0, previous: null });
   const [playing, setPlaying] = useState(
     () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -57,12 +16,15 @@ export function HeroCarousel({ onBrowse, suspended = false }) {
   const rotationIntent = useRef(null);
   const rotating = playing && !hovered && pageVisible && inView && !suspended;
 
-  const advance = useCallback((offset) => {
-    setSlide((current) => ({
-      previous: current.active,
-      active: (current.active + offset + slides.length) % slides.length,
-    }));
-  }, []);
+  const advance = useCallback(
+    (offset) => {
+      setSlide((current) => ({
+        previous: current.active,
+        active: (current.active + offset + banners.length) % banners.length,
+      }));
+    },
+    [banners.length],
+  );
 
   function selectSlide(index) {
     setSlide((current) =>
@@ -111,7 +73,7 @@ export function HeroCarousel({ onBrowse, suspended = false }) {
       onPointerLeave={(event) => {
         if (event.pointerType === 'mouse') setHovered(false);
       }}
-      data-active-slide={slides[active].id}
+      data-active-slide={banners[active].id}
       data-rotating={rotating}
     >
       <div className="hero-carousel-controls">
@@ -132,7 +94,7 @@ export function HeroCarousel({ onBrowse, suspended = false }) {
           {playing ? 'Pause automatic banners' : 'Play automatic banners'}
         </button>
         <div className="hero-gem-selectors" role="group" aria-label="Choose a banner">
-          {slides.map((slide, index) => (
+          {banners.map((slide, index) => (
             <button
               key={slide.id}
               className="hero-gem-selector"
@@ -152,20 +114,20 @@ export function HeroCarousel({ onBrowse, suspended = false }) {
         aria-live={rotating ? 'off' : 'polite'}
         aria-atomic="false"
       >
-        {slides.map((slide, index) => (
+        {banners.map((slide, index) => (
           <div
             className={`hero-slide${active === index ? ' is-active' : ''}${previous === index ? ' is-previous' : ''}`}
             key={slide.id}
             id={`hero-${slide.id}`}
             role="group"
             aria-roledescription="slide"
-            aria-label={`${slide.name}, ${index + 1} of ${slides.length}`}
+            aria-label={`${slide.name}, ${index + 1} of ${banners.length}`}
             aria-hidden={index !== active}
             inert={index !== active}
           >
             <img
               className="hero-image"
-              src={`/assets/banners/${slide.image}`}
+              src={slide.imageSrc || `/assets/banners/${slide.image}`}
               alt={slide.alt}
               fetchPriority={index === 0 ? 'high' : 'low'}
               loading={index === 0 ? 'eager' : 'lazy'}
@@ -173,12 +135,15 @@ export function HeroCarousel({ onBrowse, suspended = false }) {
             />
             <div className="hero-copy">
               <h1>
-                {slide.heading.map((line) => (
-                  <span key={line}>{line}</span>
+                {slide.heading.filter(Boolean).map((line, index) => (
+                  <span key={index}>{line}</span>
                 ))}
               </h1>
               <p className="hero-description">{slide.description}</p>
-              <button className="primary" onClick={() => onBrowse(slide.category)}>
+              <button
+                className="primary"
+                onClick={() => (onAction ? onAction(slide) : onBrowse(slide.category))}
+              >
                 {slide.action} <ArrowRight />
               </button>
             </div>

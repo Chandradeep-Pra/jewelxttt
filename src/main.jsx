@@ -1,10 +1,13 @@
-import React, { lazy } from 'react';
+import React, { lazy, useEffect, useState, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles.css';
 import { StartupGate } from './components/StartupGate';
 
 const isModelStudy = ['/3d-model-desgin', '/3d-model-design'].includes(
   window.location.pathname.replace(/\/+$/, ''),
+);
+const Showroom = lazy(() =>
+  import('./showroom/Showroom.jsx').then((module) => ({ default: module.Showroom })),
 );
 const Page = lazy(() =>
   isModelStudy
@@ -14,8 +17,39 @@ const Page = lazy(() =>
     : import('./App.jsx').then((module) => ({ default: module.App })),
 );
 
+function Storefront({startupActive}){
+  const [visiting,setVisiting]=useState(()=>!isModelStudy && !window.location.hash);
+  const entered=useRef(false);
+  useEffect(()=>{
+    if(!visiting){
+      if(entered.current)document.querySelector('.site-header .brand')?.focus({preventScroll:true});
+      return;
+    }
+    const navigate=()=>{if(window.location.hash)setVisiting(false);};
+    window.addEventListener('hashchange',navigate);
+    return ()=>window.removeEventListener('hashchange',navigate);
+  },[visiting]);
+  useEffect(()=>{
+    if(!visiting || startupActive)return;
+    const root=document.documentElement;
+    const previous=root.style.overflow;
+    root.style.overflow='hidden';
+    return ()=>{root.style.overflow=previous;};
+  },[visiting,startupActive]);
+  return <>
+    <div className="startup-page" inert={visiting} aria-hidden={visiting || undefined}>
+      <Page startupActive={startupActive || visiting} />
+    </div>
+    {visiting && <Showroom active={!startupActive} onEnter={()=>{
+      entered.current=true;
+      window.scrollTo({top:0,behavior:'instant'});
+      setVisiting(false);
+    }}/>}
+  </>;
+}
+
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <StartupGate>{(startupActive) => <Page startupActive={startupActive} />}</StartupGate>
+    <StartupGate>{(startupActive) => <Storefront startupActive={startupActive} />}</StartupGate>
   </React.StrictMode>,
 );

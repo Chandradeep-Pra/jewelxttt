@@ -2,11 +2,20 @@ import { ArrowRight, Camera, Scales } from '@phosphor-icons/react';
 import { useLayoutEffect, useRef } from 'react';
 import './FeaturedCollections.css';
 
-const collections = [
-  { name: 'Bridal Polki', category: 'Bridal', image: 'necklace.png' },
-  { name: 'Gold Heirlooms', category: 'Gold', image: 'bangles.png' },
-  { name: 'Everyday Silver', category: 'Silver', image: 'silver.png' },
-];
+import { defaultCollections, defaultCollectionsHeading, defaultUtilities } from '../data/homepage';
+
+export function FeaturedUtilities({ onRates, onTryOn, labels = defaultUtilities }) {
+  return (
+    <div className="tools featured-utilities">
+      <button onClick={onRates}>
+        <Scales /> {labels.rates} <ArrowRight />
+      </button>
+      <button onClick={onTryOn}>
+        <Camera /> {labels.tryOn} <ArrowRight />
+      </button>
+    </div>
+  );
+}
 
 export function FeaturedCollections({
   onOpenCollection,
@@ -14,6 +23,9 @@ export function FeaturedCollections({
   onRestored,
   onRates,
   onTryOn,
+  collections = defaultCollections,
+  title = defaultCollectionsHeading,
+  showUtilities = true,
 }) {
   const rail = useRef(null);
   const heading = useRef(null);
@@ -45,14 +57,14 @@ export function FeaturedCollections({
     <div className="featured-collections">
       <div className="featured-heading">
         <h2 id="featured-collections-title" ref={heading} tabIndex={-1}>
-          Pieces to fall in love with
+          {title}
         </h2>
         <span className="featured-emerald-rule" aria-hidden="true" />
       </div>
 
       <ul className="featured-collection-grid" aria-label="Featured collections" ref={rail}>
-        {collections.map(({ name, category, image }) => (
-          <li key={category}>
+        {collections.map(({ id, name, category, image }) => (
+          <li key={id || category}>
             <button
               className="featured-collection"
               ref={(element) => {
@@ -62,7 +74,11 @@ export function FeaturedCollections({
               onClick={() => openCollection(category, name)}
             >
               <span className="featured-collection-image">
-                <img src={`/assets/${image}`} alt="" loading="lazy" />
+                <img
+                  src={image.startsWith('/') ? image : `/assets/${image}`}
+                  alt=""
+                  loading="lazy"
+                />
               </span>
               <span className="featured-collection-caption">{name}</span>
             </button>
@@ -70,14 +86,7 @@ export function FeaturedCollections({
         ))}
       </ul>
 
-      <div className="tools featured-utilities">
-        <button onClick={onRates}>
-          <Scales /> Gold & silver rates <ArrowRight />
-        </button>
-        <button onClick={onTryOn}>
-          <Camera /> Virtual Try-On <ArrowRight />
-        </button>
-      </div>
+      {showUtilities && <FeaturedUtilities onRates={onRates} onTryOn={onTryOn} />}
     </div>
   );
 }

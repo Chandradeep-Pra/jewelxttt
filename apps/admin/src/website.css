@@ -1,0 +1,218 @@
+.sidebar-toggle {
+  flex: 0 0 36px;
+  color: var(--green);
+}
+.sidebar-closed .workspace {
+  grid-template-columns: minmax(0, 1fr);
+}
+.sidebar-closed .workspace .sidebar {
+  display: none;
+}
+.app .sidebar .module-nav {
+  display: grid;
+}
+.app .sidebar .module-nav a {
+  min-height: 42px;
+}
+.website-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 8px;
+  padding: 12px var(--admin-gutter);
+  border-bottom: 1px solid var(--line);
+}
+.website-toolbar h1 {
+  font-size: clamp(23px, 2.6vw, 32px);
+  margin: 0;
+  letter-spacing: -0.7px;
+}
+.website-toolbar .return-link {
+  margin: 0 0 3px;
+  min-height: 28px;
+}
+.preview-modes,
+.order-buttons {
+  display: flex;
+  gap: 5px;
+}
+.preview-modes [aria-pressed='true'] {
+  background: #e5efe8;
+}
+.preview-notice {
+  margin: 8px var(--admin-gutter);
+  font-size: 14px;
+  color: var(--green);
+}
+.website-frame {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  background: #f3f6f4;
+}
+.website-frame iframe {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border: 0;
+}
+.website-frame.phone-frame iframe {
+  max-width: 390px;
+  justify-self: center;
+  background: white;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.website-form {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  max-width: 780px;
+}
+.website-form label,
+.image-select label {
+  display: block;
+  min-width: 0;
+}
+.website-form input:not([type='checkbox']),
+.website-form select,
+.website-form textarea {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  padding: 8px 10px;
+  border: 1px solid #c7d1ca;
+  border-radius: 6px;
+  font:
+    400 16px/1.35 system-ui,
+    sans-serif;
+  color: inherit;
+  background: white;
+}
+.website-form textarea {
+  resize: vertical;
+}
+.website-form select:focus-visible,
+.website-form textarea:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+.website-row {
+  min-width: 0;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.website-row legend {
+  font-weight: 650;
+  padding: 0 4px;
+}
+.website-row .tile-visible {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+.website-row a {
+  color: var(--green);
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 14px;
+}
+.website-banner-layout {
+  display: grid;
+  grid-template-columns: minmax(190px, 0.6fr) minmax(0, 1.4fr);
+  gap: 16px;
+}
+.banner-list ul {
+  margin-top: 10px;
+}
+.banner-select {
+  width: 100%;
+  display: flex;
+  text-align: left;
+  gap: 8px;
+  align-items: center;
+  padding: 7px;
+  min-height: 44px;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+.banner-select img {
+  width: 56px;
+  height: 36px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.banner-select[aria-current='true'],
+.banner-select:hover {
+  background: #e5efe8;
+  color: var(--green);
+}
+.website-image-preview {
+  display: block;
+  width: 100%;
+  max-height: 245px;
+  object-fit: contain;
+  object-position: left center;
+}
+.destination-picker {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.destination-picker label:last-child {
+  grid-column: 1/-1;
+}
+.add-category-tile .button,
+.website-form > .button {
+  justify-self: start;
+}
+.order-buttons button {
+  min-width: 36px;
+  padding-inline: 8px;
+}
+@media (max-width: 740px) {
+  .mast {
+    gap: 8px;
+  }
+  .sidebar-toggle {
+    min-height: 44px;
+  }
+  .workspace {
+    position: relative;
+  }
+  .sidebar-open .workspace .sidebar {
+    display: flex;
+    position: absolute;
+    z-index: 12;
+    inset: 0 auto 0 0;
+    width: min(285px, 85%);
+    box-shadow: 8px 0 24px #17362928;
+  }
+  .website-toolbar {
+    align-items: center;
+  }
+  .preview-modes .button {
+    min-height: 38px;
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+  .preview-modes svg {
+    display: none;
+  }
+  .website-banner-layout {
+    grid-template-columns: 1fr;
+  }
+  .banner-list ul {
+    display: flex;
+    overflow: auto;
+    gap: 5px;
+  }
+  .banner-list li {
+    min-width: 120px;
+  }
+  .banner-select img {
+    display: none;
+  }
+}

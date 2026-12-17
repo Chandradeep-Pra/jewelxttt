@@ -1,6 +1,17 @@
 import { ArrowRight, WhatsappLogo } from '@phosphor-icons/react';
 import { FeaturedCollections } from './FeaturedCollections';
 import { CategoryResults } from './CategoryResults';
+import { defaultEnquiry } from '../data/homepage';
+
+export function EnquiryRow({ onEnquire, label = defaultEnquiry }) {
+  return (
+    <div className="enquiry-row">
+      <button className="whatsapp" onClick={onEnquire}>
+        <WhatsappLogo weight="fill" /> {label} <ArrowRight />
+      </button>
+    </div>
+  );
+}
 
 export function Catalogue({
   catalogueRef,
@@ -64,11 +75,7 @@ export function Catalogue({
           onTryOn={onTryOn}
         />
       )}
-      <div className="enquiry-row">
-        <button className="whatsapp" onClick={onEnquire}>
-          <WhatsappLogo weight="fill" /> Enquire on WhatsApp <ArrowRight />
-        </button>
-      </div>
+      <EnquiryRow onEnquire={onEnquire} />
     </section>
   );
 }
