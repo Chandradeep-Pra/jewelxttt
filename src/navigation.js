@@ -30,7 +30,7 @@ export const occasionEdits = [
 const stories = {
   'All Jewellery': [
     'A little heritage. A lifetime of stories.',
-    'Discover the Rajwada collection.',
+    'Discover the Ranasaria collection.',
   ],
   Necklaces: ['A statement close to your heart.', 'Discover our polki necklace edit.'],
   Earrings: ['For every turn of the head.', 'Discover our heritage jhumkas.'],

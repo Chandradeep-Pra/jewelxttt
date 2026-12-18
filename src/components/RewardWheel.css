@@ -112,29 +112,18 @@
 }
 .reward-spin-content {
   display: grid;
-  grid-template-rows: auto auto auto minmax(0, 1fr) auto auto auto auto;
-  height: 100%;
+  grid-template-columns: minmax(0, 1fr);
   padding: 28px 40px 20px;
 }
 .reward-dialog.is-spin {
-  height: min(950px, calc(var(--reward-height, 100dvh) - 40px));
+  --reward-height: 100dvh;
+  width: min(492px, 100%);
 }
-.reward-dialog.is-spin > .reward-dialog-scroll {
-  height: 100%;
-  max-height: 100%;
-  overflow: hidden;
-}
+
 .reward-wheel-space {
-  grid-row: 4;
-  min-height: 0;
-  min-width: 0;
-  display: grid;
-  place-items: center;
-  container-type: size;
-}
-.reward-wheel-space > .reward-wheel {
-  width: min(100cqw, calc(100cqh - 20px), var(--reward-wheel-max, 500px));
-  margin: 0;
+  /* Keep the rotating disc's rectangular bounds out of the dialog's scroll area. */
+  overflow: clip;
+  padding: 12px 0 14px;
 }
 .reward-spin-content > .reward-brand {
   flex-direction: row;
@@ -160,9 +149,9 @@
 }
 .reward-wheel {
   position: relative;
-  width: min(100%, 500px);
+  width: min(100%, var(--reward-wheel-max, 380px));
   aspect-ratio: 1;
-  margin: 16px auto 17px;
+  margin: 0 auto;
 }
 .reward-wheel-disc {
   position: absolute;
@@ -222,11 +211,9 @@
   border-radius: 50%;
   box-shadow: 0 3px 7px #66370e30;
 }
-.reward-wheel-hub span {
-  font:
-    500 clamp(29px, 3vw, 43px)/1 'Cormorant Garamond',
-    serif;
-  color: #ac7437;
+.reward-wheel-hub svg {
+  width: 69%;
+  height: 69%;
 }
 .reward-wheel-hub img {
   position: absolute;
@@ -236,18 +223,18 @@
 }
 .reward-wheel-pointer {
   position: absolute;
-  width: 40px;
-  top: 4px;
+  width: 8%;
   left: 50%;
+  top: -1.7%;
   transform: translateX(-50%);
-  filter: drop-shadow(0 2px 3px #203c283b);
+  filter: drop-shadow(0 2px 2px #40250370);
 }
-.reward-wheel-pointer img {
+.reward-wheel-pointer svg {
   display: block;
-  width: 40px;
-  height: 40px;
-  object-fit: contain;
-  transform: rotate(45deg);
+  width: 100%;
+  height: auto;
+  aspect-ratio: 40 / 58;
+  transform-origin: 50% 18.9655%;
 }
 .reward-primary {
   width: 100%;
@@ -449,22 +436,7 @@
 .reward-launcher.above-enquiry {
   bottom: 104px;
 }
-@media (max-height: 900px) {
-  .reward-spin-content {
-    padding-top: 21px;
-  }
-  .reward-spin-content > .reward-brand {
-    margin-bottom: 13px;
-  }
-  .reward-subtitle {
-    margin-bottom: 17px;
-  }
-}
-@media (min-width: 951px) {
-  .reward-dialog.is-spin {
-    --reward-wheel-max: 640px;
-    width: min(760px, 100%, max(440px, calc(var(--reward-height, 100dvh) - 200px)));
-  }
+@media (min-width: 601px) {
   .reward-spin-content {
     padding: 18px 32px 14px;
   }
@@ -492,11 +464,7 @@
     margin: 5px 0 10px;
     font-size: 18px;
   }
-  .reward-wheel-pointer,
-  .reward-wheel-pointer img {
-    width: 48px;
-    height: 48px;
-  }
+
   .reward-spin-content > .reward-primary {
     max-width: 400px;
     min-height: 50px;
@@ -523,7 +491,8 @@
     max-height: calc(var(--reward-height, 100dvh) - 26px);
   }
   .reward-dialog.is-spin {
-    height: min(calc(100vw + 240px), calc(var(--reward-height, 100dvh) - 24px));
+    --reward-wheel-max: 316px;
+    width: min(374px, 100%);
   }
   .reward-spin-content {
     padding: 16px 20px 12px;
@@ -549,20 +518,13 @@
     font-size: 34px;
   }
   .reward-spin-content h2 {
-    font-size: clamp(24px, 4.5dvh, 34px);
+    font-size: 29px;
   }
   .reward-subtitle {
-    font-size: clamp(15px, 2.3dvh, 18px);
+    font-size: 17px;
     margin: 4px 0 8px;
   }
-  .reward-wheel-pointer {
-    width: 32px;
-    top: 2px;
-  }
-  .reward-wheel-pointer img {
-    width: 32px;
-    height: 32px;
-  }
+
   .reward-close {
     top: 9px;
     right: 8px;
@@ -591,6 +553,32 @@
     min-height: 44px;
     padding: 9px 13px;
     font-size: 12px;
+  }
+}
+@media (max-height: 680px) {
+  .reward-spin-content {
+    padding-block: 10px;
+  }
+  .reward-spin-content > .reward-brand {
+    margin-bottom: 4px;
+  }
+  .reward-spin-content h2 {
+    font-size: 26px;
+  }
+  .reward-spin-content .reward-subtitle {
+    margin: 2px 0 4px;
+    font-size: 16px;
+  }
+  .reward-wheel-space {
+    padding-block: 8px;
+  }
+  .reward-spin-content > .reward-primary {
+    min-height: 44px;
+    padding-block: 8px;
+  }
+  .reward-spin-content > .reward-later {
+    min-height: 36px;
+    margin: 0 auto;
   }
 }
 @media (prefers-reduced-motion: reduce) {

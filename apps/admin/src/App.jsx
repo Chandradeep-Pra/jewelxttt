@@ -43,7 +43,7 @@ export default function App() {
   const dirty = data !== saved;
   useEffect(() => {
     document.title =
-      (websiteView ? 'Web Preview' : categoryView ? 'Categories' : 'Products') + ' · Rajwada Admin';
+      (websiteView ? 'Web Preview' : categoryView ? 'Categories' : 'Products') + ' · Ranasaria Admin';
   }, [categoryView, websiteView]);
   useEffect(() => {
     if (!dirty) return;
@@ -173,7 +173,7 @@ export default function App() {
         >
           {sidebarOpen ? <PanelLeftClose size={20} /> : <PanelLeft size={20} />}
         </button>
-        <div className="brand">Rajwada</div>
+        <div className="brand">Ranasaria</div>
         <span className="brand-rule" />
         <span className="mast-label">Catalogue admin</span>
         <span className="local">

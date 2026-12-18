@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { monogram } from '../components/BrandMark';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   Chair,
   CaretLeft,
@@ -8,16 +9,15 @@ import {
   CornersIn,
   CornersOut,
   Crosshair,
-  FlowerLotus,
   MouseSimple,
 } from '@phosphor-icons/react';
 import { samplePriceFor } from '../samplePricing';
 import { stations } from './sections';
 import './showroom.css';
 
-function DesignCard({ product }) {
+function DesignCard({ product, visible }) {
   return (
-    <aside className="showroom-card" aria-label="Design details">
+    <aside className="showroom-card" aria-label="Design details" aria-hidden={!visible}>
       <img src={`/assets/${product.image}`} alt={product.name} />
       <div>
         <small>{product.metal}</small>
@@ -30,51 +30,37 @@ function DesignCard({ product }) {
   );
 }
 
-function Joystick({ viewer }) {
-  function steer(e) {
-    const el = e.currentTarget;
-    if (!el.hasPointerCapture(e.pointerId)) return;
-    const rect = el.getBoundingClientRect();
-    const dx = e.clientX - rect.left - rect.width / 2;
-    const dy = e.clientY - rect.top - rect.height / 2;
-    const scale = Math.max(24, Math.hypot(dx, dy));
-    const x = dx / scale,
-      y = dy / scale;
-    el.firstElementChild.style.transform = `translate(${x * 22}px,${y * 22}px)`;
-    viewer.current?.move(x, y);
-  }
-  return (
-    <div
-      className="showroom-stick"
-      aria-hidden="true"
-      onPointerDown={(e) => {
-        e.currentTarget.setPointerCapture(e.pointerId);
-        steer(e);
-      }}
-      onPointerMove={steer}
-      onLostPointerCapture={(e) => {
-        e.currentTarget.firstElementChild.style.transform = '';
-        viewer.current?.move(0, 0);
-      }}
-    >
-      <span>
-        <ArrowsOutCardinal />
-      </span>
-    </div>
-  );
-}
-
-export function Showroom({ onEnter, active }) {
+export function Showroom({ onEnter, active, onReady }) {
   const canvas = useRef(null);
   const viewer = useRef(null);
   const entrance = useRef(null);
   const [state, setState] = useState('loading');
   const markers = useRef([]);
+  const rackLabel = useRef(null);
   const previousSeat = useRef(null);
   const standButton = useRef(null);
   const [station, setStation] = useState(null);
+  const [rack, setRack] = useState(null);
   const [index, setIndex] = useState(0);
+  const [travelling, setTravelling] = useState(false);
   const [full, setFull] = useState(false);
+  const focusRack = useCallback((next) => {
+    if (!viewer.current) return;
+    setTravelling(true);
+    viewer.current.focusRack(next, () => {
+      setRack(next);
+      setTravelling(false);
+    });
+  }, []);
+  const travelTo = useCallback((next) => {
+    if (!viewer.current) return;
+    setTravelling(true);
+    viewer.current.travel(next, () => {
+      setStation(next);
+      setIndex(0);
+      setTravelling(false);
+    });
+  }, []);
   useEffect(() => {
     let cancelled = false;
     function fallback() {
@@ -82,6 +68,8 @@ export function Showroom({ onEnter, active }) {
       viewer.current?.dispose();
       viewer.current = null;
       setStation(null);
+      setRack(null);
+      setTravelling(false);
       setState('static');
     }
     Promise.all([
@@ -91,9 +79,14 @@ export function Showroom({ onEnter, active }) {
     ])
       .then(([{ visit }]) => {
         if (cancelled) return;
-        const lotus = entrance.current.querySelector('svg path').getAttribute('d');
-        viewer.current = visit(canvas.current, lotus, fallback, markers.current);
-        setState('ready');
+        viewer.current = visit(canvas.current, monogram, fallback, markers.current, {
+          onFirstFrame: () => {
+            if (!cancelled) setState('ready');
+          },
+          label: rackLabel.current,
+          travelTo,
+          focusRack,
+        });
       })
       .catch(fallback);
     const change = () => setFull(Boolean(document.fullscreenElement));
@@ -104,29 +97,44 @@ export function Showroom({ onEnter, active }) {
       viewer.current?.dispose();
       viewer.current = null;
     };
-  }, []);
+  }, [travelTo, focusRack]);
   useEffect(() => {
-    if (active) entrance.current.focus({ preventScroll: true });
-  }, [active]);
+    if (state === 'loading') return;
+    // Let the first rendered view and its labels paint before the splash fades.
+    const id = requestAnimationFrame(onReady);
+    return () => cancelAnimationFrame(id);
+  }, [state, onReady]);
+  useEffect(() => {
+    if (!active) return;
+    entrance.current.focus({ preventScroll: true });
+    viewer.current?.prepareNext();
+  }, [active, state]);
 
   useLayoutEffect(() => {
-    viewer.current?.seat(station, index);
-    if (station && !previousSeat.current) standButton.current?.focus({ preventScroll: true });
-    if (!station && previousSeat.current)
+    if (travelling) {
+      entrance.current.focus({ preventScroll: true });
+      return;
+    }
+    if (station || rack) standButton.current?.focus({ preventScroll: true });
+    else if (previousSeat.current)
       markers.current[stations.indexOf(previousSeat.current)]?.focus({ preventScroll: true });
     previousSeat.current = station;
-  }, [station, index]);
+  }, [station, rack, travelling]);
 
   function step(by) {
+    viewer.current?.slide(by);
     setIndex((current) => (current + by + station.count) % station.count);
   }
   function handleKey(e) {
-    if (!station || e.altKey || e.metaKey || e.ctrlKey) return;
-    if (index === 0 && (e.key === 'a' || e.key === 'd'))
-      viewer.current?.rotate(e.key === 'a' ? -0.25 : 0.25);
+    if (travelling || e.altKey || e.metaKey || e.ctrlKey) return;
+    if (!station) {
+      if (rack && e.key === 'Escape') focusRack(null);
+      return;
+    }
+    if (e.key === 'a' || e.key === 'd') viewer.current?.rotate(e.key === 'a' ? -0.25 : 0.25);
     else if (e.key === 'ArrowLeft') step(-1);
     else if (e.key === 'ArrowRight') step(1);
-    else if (e.key === 'Escape') setStation(null);
+    else if (e.key === 'Escape') travelTo(null);
     else return;
     e.preventDefault();
   }
@@ -145,22 +153,18 @@ export function Showroom({ onEnter, active }) {
       ref={entrance}
       onKeyDown={handleKey}
       tabIndex={-1}
-      className={
-        station
-          ? index === 0
-            ? 'showroom is-seated inspecting'
-            : 'showroom is-seated'
-          : 'showroom'
-      }
-      aria-label="Rajwada Jewellers showroom"
+      className={station ? 'showroom is-seated' : rack ? 'showroom is-rack' : 'showroom'}
+      aria-label="Ranasaria Jewellers showroom"
+      aria-busy={travelling}
       aria-hidden={!active || undefined}
       inert={!active}
     >
-      <span hidden>
-        <FlowerLotus weight="light" />
-      </span>
       <canvas className={live ? 'is-ready' : ''} ref={canvas} aria-hidden="true" />
-      <div className="showroom-stations" hidden={!live || Boolean(station)}>
+      <span ref={rackLabel} className="showroom-rack-label" hidden aria-hidden="true" />
+      <div
+        className="showroom-stations"
+        hidden={!live || Boolean(station) || Boolean(rack) || travelling}
+      >
         {stations.map((item, i) => (
           <button
             key={item.name}
@@ -170,10 +174,7 @@ export function Showroom({ onEnter, active }) {
             ref={(el) => {
               markers.current[i] = el;
             }}
-            onClick={() => {
-              setIndex(0);
-              setStation(item);
-            }}
+            onClick={() => travelTo(item)}
           >
             <span className="showroom-label">{item.name}</span>
             <span className="showroom-sit">
@@ -186,7 +187,7 @@ export function Showroom({ onEnter, active }) {
           </button>
         ))}
       </div>
-      {station ? (
+      {travelling ? null : station ? (
         <div className="showroom-seated">
           <div className="showroom-label" aria-live="polite" aria-atomic="true">
             {station.name}{' '}
@@ -197,14 +198,10 @@ export function Showroom({ onEnter, active }) {
               {index === 0 ? station.product.name : station.shapes[index - 1] + ' placeholder'}
             </span>
           </div>
-          {index === 0 && (
-            <>
-              <DesignCard product={station.product} />
-              <span className="showroom-turn">
-                Drag to rotate<span className="showroom-key-hint"> or use A and D</span>
-              </span>
-            </>
-          )}
+          <DesignCard product={station.product} visible={index === 0} />
+          <span className="showroom-turn">
+            Drag to rotate<span className="showroom-key-hint"> or use A and D</span>
+          </span>
           <div className="showroom-arrows">
             <button type="button" aria-label="Previous piece" onClick={() => step(-1)}>
               <CaretLeft />
@@ -217,7 +214,19 @@ export function Showroom({ onEnter, active }) {
             type="button"
             ref={standButton}
             className="showroom-enter"
-            onClick={() => setStation(null)}
+            onClick={() => travelTo(null)}
+          >
+            <ArrowsOutCardinal weight="light" /> {rack ? 'Back to rack' : 'Explore showroom'}
+          </button>
+        </div>
+      ) : rack ? (
+        <div className="showroom-seated">
+          <div className="showroom-label">Select a piece to view in 3D</div>
+          <button
+            ref={standButton}
+            className="showroom-enter"
+            type="button"
+            onClick={() => focusRack(null)}
           >
             <ArrowsOutCardinal weight="light" /> Explore showroom
           </button>
@@ -231,17 +240,8 @@ export function Showroom({ onEnter, active }) {
                   <MouseSimple weight="light" />
                   Drag to look around
                 </span>
-                <span>
-                  {['W', 'A', 'S', 'D'].map((key) => (
-                    <kbd key={key}>{key}</kbd>
-                  ))}{' '}
-                  Walk
-                </span>
               </div>
-              <Joystick viewer={viewer} />
-              <span className="showroom-key-hint">
-                Use W, A, S and D to walk and arrow keys to look around.
-              </span>
+              <span className="showroom-key-hint">Use the arrow keys to look around.</span>
             </>
           )}
           <button type="button" className="showroom-enter" onClick={onEnter}>

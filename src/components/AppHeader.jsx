@@ -1,4 +1,5 @@
-import { FlowerLotus, Heart, List, MagnifyingGlass, User, X } from '@phosphor-icons/react';
+import { BrandMark } from './BrandMark';
+import { Heart, List, MagnifyingGlass, User, X } from '@phosphor-icons/react';
 import { JewelleryNavigation } from '../JewelleryNavigation';
 import { useCompactHeader } from '../useCompactHeader';
 import { MetalRateStrip } from './MetalRates';
@@ -38,10 +39,10 @@ export function AppHeader({
           >
             {menu ? <X /> : <List />}
           </button>
-          <button className="brand" aria-label="Rajwada Jewellers home" onClick={onHome}>
-            <FlowerLotus weight="thin" className="brand-flower" />
+          <button className="brand" aria-label="Ranasaria Jewellers home" onClick={onHome}>
+            <BrandMark className="brand-mark" />
             <span>
-              RAJWADA<small>JEWELLERS</small>
+              RANASARIA<small>JEWELLERS</small>
             </span>
           </button>
           <button
@@ -75,7 +76,7 @@ export function AppHeader({
           </button>
           <button
             className="header-action account"
-            aria-label="Sign in to Rajwada"
+            aria-label="Sign in to Ranasaria"
             onClick={onSignIn}
           >
             <User />

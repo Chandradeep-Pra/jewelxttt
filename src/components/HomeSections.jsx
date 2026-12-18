@@ -1,4 +1,6 @@
-import { ArrowRight, FlowerLotus } from '@phosphor-icons/react';
+import { BrandMark } from './BrandMark';
+import { FilmAttribution } from './ShowcaseFilm';
+import { ArrowRight } from '@phosphor-icons/react';
 import { categories as defaultCategories } from '../data/catalogue';
 import { defaultCategoryHeading, defaultStory, defaultFooter } from '../data/homepage';
 
@@ -12,7 +14,7 @@ export function CategorySection({
     <section className="categories">
       <div className="section-heading">
         <h2>
-          {title} <FlowerLotus weight="thin" />
+          {title} <BrandMark />
         </h2>
         <button className="text-link" onClick={() => onBrowse()}>
           View all <ArrowRight />
@@ -75,7 +77,10 @@ export function AppFooter({ onEnquire, content = defaultFooter }) {
       <button onClick={onEnquire}>
         {content.action} <ArrowRight />
       </button>
-      <small className="demo-note">{content.note}</small>
+      <details className="demo-note">
+        <summary>{content.note}</summary>
+        <FilmAttribution />
+      </details>
     </footer>
   );
 }

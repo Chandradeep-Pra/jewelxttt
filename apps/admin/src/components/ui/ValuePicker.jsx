@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { Combobox } from '@base-ui/react/combobox';
 import { Check, ChevronDown, X } from 'lucide-react';
 
-// shadcn/ui Base UI combobox with chips, styled for the Rajwada admin.
+// shadcn/ui Base UI combobox with chips, styled for the Ranasaria admin.
 // https://ui.shadcn.com/docs/components/base/combobox#multiple-selection
 export function ValuePicker({ group, selected, onChange }) {
   const anchor = useRef(null);

@@ -1,4 +1,4 @@
-import { FlowerLotus } from '@phosphor-icons/react/dist/csr/FlowerLotus';
+import { BrandMark } from './BrandMark';
 import './StartupSplash.css';
 
 // Eagerly loaded with the entry point so the branded fallback never waits for App's chunk.
@@ -24,10 +24,10 @@ export function StartupSplash({
         <div className="startup-splash-identity" aria-hidden="true">
           <div className="startup-splash-lockup">
             <span className="startup-splash-logo-motion">
-              <FlowerLotus className="startup-splash-logo" weight="thin" />
+              <BrandMark className="startup-splash-logo" />
             </span>
             <p className="startup-splash-name">
-              RAJWADA<span>JEWELLERS</span>
+              RANASARIA<span>JEWELLERS</span>
             </p>
           </div>
           <div className="startup-splash-accent">
@@ -50,7 +50,7 @@ export function StartupSplash({
             </button>
           </div>
         ) : (
-          <span className="startup-splash-status">Preparing Rajwada Jewellers.</span>
+          <span className="startup-splash-status">Preparing Ranasaria Jewellers.</span>
         )}
       </div>
     </div>

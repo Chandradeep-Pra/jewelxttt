@@ -31,7 +31,7 @@ export const products = [
   },
   {
     id: 4,
-    name: 'Rajwada Bangles',
+    name: 'Ranasaria Bangles',
     category: 'Bangles',
     metal: '22kt Gold',
     image: 'bangles.png',

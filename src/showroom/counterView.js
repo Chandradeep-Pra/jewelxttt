@@ -41,17 +41,18 @@ export function counterView(renderer, room) {
     invalidate() {
       dirty = true;
     },
-    draw(camera) {
+    draw(camera, target = null) {
       if (dirty) {
         const w = Math.round(160 * camera.aspect);
         backdrop.setSize(w, 160);
         plane.material.uniforms.spread.value.set(1.9 / w, 1.9 / 160);
         renderer.setRenderTarget(backdrop);
         renderer.render(room, camera);
-        renderer.setRenderTarget(null);
         dirty = false;
       }
+      renderer.setRenderTarget(target);
       renderer.render(scene, camera);
+      renderer.setRenderTarget(null);
     },
     dispose() {
       plane.material.dispose();

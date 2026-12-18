@@ -188,7 +188,7 @@ export function AppDialogs({
         )}
         {modal === 'login' && (
           <>
-            <p className="eyebrow">YOUR OWN LITTLE WORLD OF RAJWADA</p>
+            <p className="eyebrow">YOUR OWN LITTLE WORLD OF RANASARIA</p>
             <h2 id="dialog-title">A more personal experience</h2>
             <p>Save your favourites and discover pieces chosen around you.</p>
             <form

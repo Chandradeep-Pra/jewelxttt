@@ -40,7 +40,7 @@ header.site-header {
   font-size: 31px;
   transition: font-size 180ms ease;
 }
-.site-header .brand-flower {
+.site-header .brand-mark {
   transition:
     width 180ms ease,
     height 180ms ease;
@@ -48,7 +48,7 @@ header.site-header {
 .site-header.is-compact .brand {
   font-size: 27px;
 }
-.site-header.is-compact .brand-flower {
+.site-header.is-compact .brand-mark {
   width: 34px;
   height: 34px;
 }
@@ -179,7 +179,7 @@ header.site-header {
     font-size: 7px;
     letter-spacing: 3px;
   }
-  .site-header .brand-flower {
+  .site-header .brand-mark {
     width: 30px;
     height: 30px;
   }
@@ -219,7 +219,7 @@ header.site-header {
   .site-header.is-compact .brand {
     font-size: 25px;
   }
-  .site-header.is-compact .brand-flower {
+  .site-header.is-compact .brand-mark {
     width: 27px;
     height: 27px;
   }
@@ -229,16 +229,20 @@ header.site-header {
     grid-template-columns: 44px minmax(0, 1fr) 44px 44px;
     padding-inline: 12px;
   }
+  .site-header:not(.is-compact) .brand {
+    grid-column: 2 / 4;
+  }
   .site-header .account {
     display: none;
   }
   .site-header .brand,
   .site-header.is-compact .brand {
-    font-size: 23px;
-    gap: 6px;
+    font-size: clamp(18px, 5.3vw, 23px);
+    letter-spacing: 1.5px;
+    gap: 5px;
   }
-  .site-header .brand-flower,
-  .site-header.is-compact .brand-flower {
+  .site-header .brand-mark,
+  .site-header.is-compact .brand-mark {
     width: 25px;
     height: 25px;
   }
@@ -247,19 +251,16 @@ header.site-header {
   }
 }
 @media (max-width: 360px) {
-  .site-header .brand-flower {
-    display: none;
-  }
   .site-header .brand,
   .site-header.is-compact .brand {
-    font-size: 22px;
-    letter-spacing: 1.5px;
+    font-size: clamp(15px, 4.9vw, 18px);
+    letter-spacing: 1px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .site-header .header-inner,
   .site-header .brand,
-  .site-header .brand-flower,
+  .site-header .brand-mark,
   .desktop-category-region {
     transition: none;
   }

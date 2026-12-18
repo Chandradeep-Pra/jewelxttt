@@ -1,5 +1,6 @@
+import { BrandMark } from './components/BrandMark';
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, CaretDown, FlowerLotus, X } from '@phosphor-icons/react';
+import { ArrowRight, CaretDown, X } from '@phosphor-icons/react';
 import { getNavigationContent, matchesCategory, navigationCategories } from './navigation';
 
 export function JewelleryNavigation({
@@ -261,7 +262,7 @@ export function JewelleryNavigation({
                       ))}
                     </div>
                     <div className="mega-view-all">
-                      <FlowerLotus weight="thin" />
+                      <BrandMark />
                       <div>
                         <strong>
                           {name === 'All Jewellery'

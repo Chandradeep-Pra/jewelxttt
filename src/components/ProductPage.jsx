@@ -78,7 +78,7 @@ export function ProductPage({
       </nav>
       <div className="product-page-layout">
         <div className="product-page-title">
-          <p className="product-page-code">THE RAJWADA COLLECTION · {code}</p>
+          <p className="product-page-code">THE RANASARIA COLLECTION · {code}</p>
           <h1 id="product-title" tabIndex={-1}>
             {product.name}
           </h1>

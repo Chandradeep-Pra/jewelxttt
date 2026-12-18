@@ -1,4 +1,4 @@
-import React, { lazy, useEffect, useState, useRef } from 'react';
+import React, { lazy, useEffect, useLayoutEffect, useState, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles.css';
 import { StartupGate } from './components/StartupGate';
@@ -17,11 +17,12 @@ const Page = lazy(() =>
     : import('./App.jsx').then((module) => ({ default: module.App })),
 );
 
-function Storefront({ startupActive }) {
+function Storefront({ startupActive, onReady }) {
   const [visiting, setVisiting] = useState(() => !isModelStudy && !window.location.hash);
   const entered = useRef(false);
   useEffect(() => {
     if (!visiting) {
+      onReady();
       if (entered.current)
         document.querySelector('.site-header .brand')?.focus({ preventScroll: true });
       return;
@@ -31,8 +32,8 @@ function Storefront({ startupActive }) {
     };
     window.addEventListener('hashchange', navigate);
     return () => window.removeEventListener('hashchange', navigate);
-  }, [visiting]);
-  useEffect(() => {
+  }, [visiting, onReady]);
+  useLayoutEffect(() => {
     if (!visiting || startupActive) return;
     const root = document.documentElement;
     const previous = root.style.overflow;
@@ -49,6 +50,7 @@ function Storefront({ startupActive }) {
       {visiting && (
         <Showroom
           active={!startupActive}
+          onReady={onReady}
           onEnter={() => {
             entered.current = true;
             window.scrollTo({ top: 0, behavior: 'instant' });
@@ -62,6 +64,8 @@ function Storefront({ startupActive }) {
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <StartupGate>{(startupActive) => <Storefront startupActive={startupActive} />}</StartupGate>
+    <StartupGate>
+      {(startupActive, onReady) => <Storefront startupActive={startupActive} onReady={onReady} />}
+    </StartupGate>
   </React.StrictMode>,
 );

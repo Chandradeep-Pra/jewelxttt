@@ -159,7 +159,7 @@ export function MobileNavigation({ products, category, onBrowse, onClose, onSign
         ) : (
           <button
             className="mobile-navigation-control"
-            aria-label="Sign in to Rajwada"
+            aria-label="Sign in to Ranasaria"
             onClick={onSignIn}
           >
             <User weight="light" />
@@ -167,7 +167,7 @@ export function MobileNavigation({ products, category, onBrowse, onClose, onSign
         )}
         <h2 id="mobile-navigation-title" ref={title} tabIndex={-1}>
           {activeCategory && <img src={`/assets/${content.image}`} alt="" />}
-          {activeCategory || 'Rajwada'}
+          {activeCategory || 'Ranasaria'}
         </h2>
         <button
           className="mobile-navigation-control mobile-navigation-close"
@@ -202,7 +202,7 @@ export function MobileNavigation({ products, category, onBrowse, onClose, onSign
                   <p className="eyebrow">YOUR OWN LITTLE WORLD</p>
                   <h3>{userName ? `Welcome, ${userName}.` : 'Find your forever piece.'}</h3>
                   <button onClick={onSignIn}>
-                    {userName ? 'Your preview profile' : 'Sign in to Rajwada'}{' '}
+                    {userName ? 'Your preview profile' : 'Sign in to Ranasaria'}{' '}
                     <ArrowRight weight="light" />
                   </button>
                 </div>

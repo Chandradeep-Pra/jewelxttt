@@ -20,12 +20,6 @@ class StartupPageBoundary extends Component {
   }
 }
 
-function ReadyContent({ onReady, children }) {
-  // This effect only commits once the lazy page inside this Suspense boundary is ready.
-  useEffect(onReady, [onReady]);
-  return children;
-}
-
 export function StartupGate({ children }) {
   const [ready, setReady] = useState(false);
   const [introComplete, setIntroComplete] = useState(false);
@@ -70,9 +64,7 @@ export function StartupGate({ children }) {
     <>
       <div className="startup-page" inert={active} aria-hidden={active ? true : undefined}>
         <StartupPageBoundary onError={markFailed}>
-          <Suspense fallback={null}>
-            <ReadyContent onReady={markReady}>{children(active)}</ReadyContent>
-          </Suspense>
+          <Suspense fallback={null}>{children(active, markReady)}</Suspense>
         </StartupPageBoundary>
       </div>
       {active && (

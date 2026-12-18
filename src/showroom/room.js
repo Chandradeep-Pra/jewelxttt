@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { finish, createFinishes } from './finishes';
 import { createPanels } from './panels';
+import { stockRacks } from './racks';
 
 const { matte, brass, timber, stone, light, velvet, crystal, ceiling, fluted } = finish;
 const gold = [brass, 0xffc570],
@@ -27,6 +28,7 @@ function joinery(scene, materials) {
     panel = new THREE.PlaneGeometry();
   prism.computeVertexNormals();
   const batches = new Map();
+  const samples = [];
   const matrix = new THREE.Matrix4();
   const part = new THREE.Object3D();
   function place(x, y, z, angle, build) {
@@ -74,6 +76,14 @@ function joinery(scene, materials) {
   return {
     place,
     build,
+    samples,
+    sample(category, width, height, depth, rack) {
+      const bounds = new THREE.Box3(
+        new THREE.Vector3(-width / 2, 0, -depth / 2),
+        new THREE.Vector3(width / 2, height, depth / 2),
+      ).applyMatrix4(matrix);
+      samples.push({ category, bounds, rack });
+    },
     box: (...args) => add(cube, ...args),
     round: (...args) => add(cylinder, ...args),
     facet: (...args) => add(prism, ...args),
@@ -301,15 +311,16 @@ function foliage(parts) {
   blade.dispose();
 }
 
-export function createRoom(renderer, lotus) {
+export function createRoom(renderer, monogram) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x362011);
   const materials = createFinishes();
   materials.room.side = THREE.DoubleSide;
-  const panels = createPanels(lotus);
+  const panels = createPanels(monogram);
   const parts = joinery(scene, materials);
   architecture(parts, panels);
   furniture(parts);
+  stockRacks(parts);
   chandelier(parts, panels);
   foliage(parts);
   parts.build();
@@ -330,6 +341,7 @@ export function createRoom(renderer, lotus) {
   return {
     scene,
     environment: probe.texture,
+    samples: parts.samples,
     dispose() {
       scene.traverse((obj) => {
         if (!obj.isMesh) return;

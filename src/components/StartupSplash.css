@@ -5,6 +5,7 @@
   position: fixed;
   inset: 0;
   z-index: 200;
+  will-change: opacity;
   min-height: 100svh;
   min-height: 100dvh;
   display: grid;
@@ -21,20 +22,14 @@
 }
 .startup-splash-identity {
   width: 100%;
+  will-change: transform, opacity;
   animation: startup-splash-arrive 160ms ease-out both;
 }
 .startup-splash.is-exiting {
   animation: startup-splash-exit var(--startup-exit-ms) cubic-bezier(0.4, 0, 0.2, 1) both;
 }
-.startup-splash.is-exiting .startup-splash-logo-motion {
-  animation: startup-logo-exit-move var(--startup-exit-ms) cubic-bezier(0.4, 0, 0.2, 1) both;
-}
-.startup-splash.is-exiting .startup-splash-logo {
-  animation: startup-logo-expand var(--startup-exit-ms) cubic-bezier(0.4, 0, 0.2, 1) both;
-}
-.startup-splash.is-exiting .startup-splash-name,
-.startup-splash.is-exiting .startup-splash-accent {
-  animation: startup-name-dismiss 280ms ease-out both;
+.startup-splash.is-exiting .startup-splash-content {
+  animation: startup-ease-out var(--startup-exit-ms) cubic-bezier(0.32, 0, 0.28, 1) both;
 }
 .startup-splash-lockup {
   --splash-logo-size: 64px;
@@ -49,6 +44,7 @@
   padding-inline-start: calc(var(--splash-logo-size) + var(--splash-logo-gap));
 }
 .startup-splash-logo-motion {
+  will-change: transform;
   position: absolute;
   top: 50%;
   left: 0;
@@ -178,28 +174,12 @@
     opacity: 0;
   }
 }
-@keyframes startup-logo-exit-move {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(calc(50% - var(--splash-logo-size) / 2));
-  }
-}
-@keyframes startup-logo-expand {
+@keyframes startup-ease-out {
   from {
     transform: scale(1);
   }
   to {
-    transform: scale(3);
-  }
-}
-@keyframes startup-name-dismiss {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
+    transform: scale(1.045);
   }
 }
 @keyframes startup-splash-arrive {
@@ -292,6 +272,7 @@
   .startup-splash-gem::after {
     display: none;
   }
+  .startup-splash.is-exiting .startup-splash-content,
   .startup-splash.is-exiting
     :is(
       .startup-splash-logo-motion,

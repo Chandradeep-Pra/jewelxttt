@@ -40,9 +40,9 @@ const fragmentShader = /* glsl */ `
     float sun=studio(r);
     vec3 col;
     #if defined(GOLD)
-      col=pigment*(.72*sun+.049+.15*max(0.,n.y));
-      col+=vec3(1.,.89,.67)*(.29*max(sun-2.47,0.)+fresnel*.24);
-      col*=.72+.28*smoothstep(-.5,.3,n.y);
+      col=pigment*(.76*sun+.085+.15*max(0.,n.y));
+      col+=vec3(1.,.95,.74)*(.29*max(sun-2.47,0.)+fresnel*.24);
+      col*=.81+.19*smoothstep(-.5,.3,n.y);
     #elif defined(PEARL)
       col=pigment*(.19+.65*max(0.,dot(n,normalize(vec3(-.4,.73,.62))))+.22*fresnel)
         +vec3(.055,.042,.036)*sun+vec3(.98)*pow(max(dot(r,normalize(vec3(-.6,.69,.44))),0.),29.);
@@ -95,8 +95,8 @@ export function jewelMaterials() {
       uniforms: { pigment: { value: new THREE.Color(color) } },
     });
   return {
-    gold: finish('GOLD', '#ffa537'),
-    recess: finish('GOLD', '#8f4817'),
+    gold: finish('GOLD', '#ffda5e'),
+    recess: finish('GOLD', '#dca833'),
     pearl: finish('PEARL', '#fff1d4'),
     polki: finish('CUT', '#ffe3ca'),
     ruby: finish('CUT', '#bb0039'),

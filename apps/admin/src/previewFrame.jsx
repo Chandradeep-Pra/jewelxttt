@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { HeroCarousel } from '../../../src/HeroCarousel.jsx';
+import { ShowcaseFilm } from '../../../src/components/ShowcaseFilm.jsx';
 import { CategorySection, StorySection, AppFooter } from '../../../src/components/HomeSections.jsx';
 import {
   FeaturedCollections,
@@ -90,6 +91,7 @@ function PreviewFrame() {
             />
           )}
         </EditableSection>
+        <ShowcaseFilm />
         <EditableSection id="tiles">
           {() => (
             <CategorySection

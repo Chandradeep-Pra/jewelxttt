@@ -5,7 +5,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { createDisplayBust } from './createDisplayBust.js';
 import { createGemMaterial } from './createGemMaterial.js';
 
-const MODEL_URL = '/assets/models/rajwada-marwari-necklace.glb?v=10';
+const MODEL_URL = '/assets/models/rajwada-marwari-necklace.glb?v=11';
 
 export function createNecklaceViewer(container, { onReady, onError, onInteraction }) {
   let disposed = false;

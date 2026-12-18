@@ -61,9 +61,9 @@ export function createDisplay(scene, environment) {
   const group = new THREE.Group();
   const jewels = jewelMaterials();
   const designs = new Map();
-  const turntable = new THREE.Group();
-  group.add(turntable);
-  function showDesign(category) {
+  const carousel = new THREE.Group();
+  group.add(carousel);
+  function prepare(category) {
     if (!designs.has(category)) {
       const design = makeDesign(category, jewels);
       const [size, tilt, yaw] = {
@@ -95,12 +95,9 @@ export function createDisplay(scene, environment) {
       frame.scale.setScalar(size / (bounds.max.x - bounds.min.x));
       designs.set(category, frame);
     }
-    turntable.position.y = 0.09;
-    turntable.rotation.y = 0;
-    turntable.add(designs.get(category));
   }
   const metal = new THREE.MeshStandardMaterial({
-    color: 0xf7b74f,
+    color: 0xffda5e,
     metalness: 0.85,
     roughness: 0.18,
     envMap: environment,
@@ -133,7 +130,7 @@ export function createDisplay(scene, environment) {
   });
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.33), shade);
   shadow.rotation.x = -Math.PI / 2;
-  shadow.position.y = 0.091;
+  shadow.position.y = 0.001;
   const shapes = {
     Torus: new THREE.TorusGeometry(0.166, 0.045, 40, 80),
     Octahedron: new THREE.OctahedronGeometry(0.236),
@@ -142,7 +139,6 @@ export function createDisplay(scene, environment) {
     Sphere: new THREE.SphereGeometry(0.195, 48, 32),
     Knot: new THREE.TorusKnotGeometry(0.123, 0.038, 120, 16),
   };
-  const piece = new THREE.Mesh(shapes.Torus, metal);
   const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.015, 80), metal);
   const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.318, 0.075, 80), cushion);
   foot.position.y = 0.008;
@@ -150,40 +146,82 @@ export function createDisplay(scene, environment) {
   const key = new THREE.DirectionalLight(0xfff3da, 3.1);
   key.position.set(-2, 4, 2);
   const fill = new THREE.HemisphereLight(0xfff5e8, 0xc28956, 1.2);
-  group.add(foot, pad, piece, shadow, key, fill);
+  group.add(foot, pad, key, fill);
   group.visible = false;
   scene.add(group);
+
+  function placeholder(shape) {
+    const material = ['Octahedron', 'Cube', 'Knot'].includes(shape) ? emerald : metal;
+    const piece = new THREE.Mesh(shapes[shape], material);
+    piece.rotation.set(0.13, shape === 'Torus' ? 0.37 : 0.6, shape === 'Cylinder' ? 0.42 : 0.09);
+    piece.updateMatrix();
+    const points = piece.geometry.attributes.position;
+    const vertex = new THREE.Vector3();
+    let lowest = Infinity;
+    for (let i = 0; i < points.count; i++) {
+      lowest = Math.min(lowest, vertex.fromBufferAttribute(points, i).applyMatrix4(piece.matrix).y);
+    }
+    piece.position.y = -lowest;
+    return piece;
+  }
+
+  // Only the pieces travel. The plinth, room, lighting and perspective stay fixed.
+  let position = 0;
+  let target = 0;
+  let slide = null;
+  function arrange() {
+    const count = carousel.children.length;
+    for (const [i, slot] of carousel.children.entries()) {
+      const offset = THREE.MathUtils.euclideanModulo(i - position + count / 2, count) - count / 2;
+      const distance = Math.abs(offset);
+      slot.visible = distance < 1;
+      if (!slot.visible) continue;
+      // Recede along a shallow arc as the other piece reaches the centre.
+      slot.position.set(offset * 0.54, 0.09, -0.18 * distance * distance);
+      slot.scale.setScalar(1 - THREE.MathUtils.smootherstep(distance, 0.08, 1));
+    }
+  }
+
   return {
-    show(station, index) {
+    prepare,
+    show(station) {
+      carousel.clear();
+      position = target = 0;
+      slide = null;
       group.visible = Boolean(station);
-      turntable.clear();
       if (!station) return;
       group.position.set(Math.sign(station.x) * 2.86, 1.165, station.z);
       group.rotation.y = (-Math.sign(station.x) * Math.PI) / 2;
-      piece.visible = index !== 0;
-      if (index === 0) {
-        showDesign(station.name);
-        return;
+      prepare(station.name);
+      const pieces = [designs.get(station.name), ...station.shapes.map(placeholder)];
+      for (const piece of pieces) {
+        const slot = new THREE.Group();
+        const pivot = new THREE.Group();
+        pivot.add(piece);
+        slot.add(pivot, shadow.clone());
+        carousel.add(slot);
       }
-      const shape = station.shapes[index - 1];
-      piece.geometry = shapes[shape];
-      piece.material = ['Octahedron', 'Cube', 'Knot'].includes(shape) ? emerald : metal;
-      piece.rotation.set(0.13, shape === 'Torus' ? 0.37 : 0.6, shape === 'Cylinder' ? 0.42 : 0.09);
-      piece.position.y = 0;
-      piece.updateMatrix();
-      const points = piece.geometry.attributes.position;
-      const vertex = new THREE.Vector3();
-      let lowest = Infinity;
-      for (let i = 0; i < points.count; i++) {
-        lowest = Math.min(
-          lowest,
-          vertex.fromBufferAttribute(points, i).applyMatrix4(piece.matrix).y,
-        );
+      arrange();
+    },
+    slide(by) {
+      target += by;
+      slide = { from: position, start: null };
+    },
+    update(now, reducedMotion) {
+      if (!slide) return false;
+      slide.start ??= now;
+      const progress = reducedMotion ? 1 : THREE.MathUtils.smootherstep(now - slide.start, 0, 400);
+      position = THREE.MathUtils.lerp(slide.from, target, progress);
+      if (progress === 1) {
+        target = position = THREE.MathUtils.euclideanModulo(target, carousel.children.length);
+        slide = null;
       }
-      piece.position.y = 0.09 - lowest;
+      arrange();
+      return Boolean(slide);
     },
     rotate(angle) {
-      turntable.rotation.y += angle;
+      const index = THREE.MathUtils.euclideanModulo(target, carousel.children.length);
+      carousel.children[index].children[0].rotation.y += angle;
     },
     dispose() {
       scene.remove(group);

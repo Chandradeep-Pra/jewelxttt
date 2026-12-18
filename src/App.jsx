@@ -3,6 +3,7 @@ import { Check, Gift } from '@phosphor-icons/react';
 import './styles.css';
 import { MobileNavigation } from './MobileNavigation';
 import { HeroCarousel } from './HeroCarousel';
+import { ShowcaseFilm } from './components/ShowcaseFilm';
 import { useCatalogueFilters } from './useCatalogueFilters';
 import { useProductPage } from './useProductPage';
 import { products } from './data/catalogue';
@@ -35,6 +36,7 @@ export function App({ startupActive = false }) {
     [photo, setPhoto] = useState(null),
     [demoUser, setDemoUser] = useState('');
   const catalogue = useRef(null);
+  const filmRef = useRef(null);
   const rewardLauncher = useRef(null);
   const rewardOpener = useRef(null);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -177,7 +179,7 @@ export function App({ startupActive = false }) {
         const editing = document.activeElement?.matches(
           'input,textarea,select,[contenteditable="true"]',
         );
-        if (!document.hidden && !editing) openRewards();
+        if (!document.hidden && !editing && filmRef.current?.paused !== false) openRewards();
       }, rewards.campaign.autoOpenAfterMs);
     };
     schedule();
@@ -286,6 +288,13 @@ export function App({ startupActive = false }) {
     setModal(type);
   };
 
+  const homePaused =
+    startupActive ||
+    menu ||
+    Boolean(modal) ||
+    catalogueFilters.open ||
+    searchOpen ||
+    Boolean(productPage.product);
   return (
     <>
       <a
@@ -329,17 +338,8 @@ export function App({ startupActive = false }) {
         />
       )}
       <main hidden={Boolean(productPage.product)}>
-        <HeroCarousel
-          onBrowse={browse}
-          suspended={
-            startupActive ||
-            menu ||
-            Boolean(modal) ||
-            catalogueFilters.open ||
-            searchOpen ||
-            Boolean(productPage.product)
-          }
-        />
+        <HeroCarousel onBrowse={browse} suspended={homePaused} />
+        {isHome && <ShowcaseFilm videoRef={filmRef} suspended={homePaused} />}
         <CategorySection category={category} onBrowse={browse} />
         <Catalogue
           catalogueRef={catalogue}

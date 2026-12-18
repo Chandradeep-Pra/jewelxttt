@@ -26,7 +26,7 @@ export function useProductPage(products, catalogueRef, onNavigate) {
 
   useLayoutEffect(() => {
     if (product) {
-      document.title = `${product.name} · Rajwada Jewellers`;
+      document.title = `${product.name} · Ranasaria Jewellers`;
       window.scrollTo({ top: 0, behavior: 'instant' });
       document.getElementById('product-title')?.focus({ preventScroll: true });
     } else {

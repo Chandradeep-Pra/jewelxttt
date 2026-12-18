@@ -60,7 +60,7 @@ export const defaultStory = {
   category: 'Bridal',
 };
 export const defaultFooter = {
-  brand: 'RAJWADA',
+  brand: 'RANASARIA',
   subtitle: 'JEWELLERS',
   tagline: 'Indian heritage. Your story.',
   action: 'Let’s find your perfect piece',

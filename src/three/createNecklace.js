@@ -16,7 +16,7 @@ import {
 // All materials are relit in 3D; no source photograph is painted onto the mesh.
 export function createNecklace() {
   const root = new THREE.Group();
-  root.name = 'Rajwada_Reference_Traced_Necklace';
+  root.name = 'Ranasaria_Reference_Traced_Necklace';
   root.userData = {
     source: trace.source,
     provenance:
@@ -30,13 +30,13 @@ export function createNecklace() {
   const materials = {
     gold: new THREE.MeshStandardMaterial({
       name: 'Antique_22K_Gold_Study',
-      color: '#e6b24f',
+      color: '#ffda5e',
       metalness: 1,
       roughness: 0.19,
     }),
     backing: new THREE.MeshStandardMaterial({
       name: 'Recessed_Gold_Work',
-      color: '#a96b20',
+      color: '#dca833',
       metalness: 1,
       roughness: 0.28,
     }),

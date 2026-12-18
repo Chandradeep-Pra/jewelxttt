@@ -36,7 +36,7 @@ export function ModelDesignPage() {
 
   useEffect(() => {
     const previousTitle = document.title;
-    document.title = 'Marwari necklace · 3D design study | Rajwada';
+    document.title = 'Marwari necklace · 3D design study | Ranasaria';
     return () => {
       document.title = previousTitle;
     };
@@ -102,10 +102,10 @@ export function ModelDesignPage() {
     <div className="model-study">
       <header className="model-study-header">
         <a className="model-back" href="/">
-          <ArrowLeft aria-hidden="true" /> Back to Rajwada
+          <ArrowLeft aria-hidden="true" /> Back to Ranasaria
         </a>
-        <a className="model-wordmark" href="/" aria-label="Rajwada home">
-          Rajwada<span>JEWELLERS</span>
+        <a className="model-wordmark" href="/" aria-label="Ranasaria home">
+          Ranasaria<span>JEWELLERS</span>
         </a>
         <span className="model-study-label">
           Design studio <span aria-hidden="true">/</span> 01
@@ -321,7 +321,7 @@ export function ModelDesignPage() {
             <a
               className="model-download"
               href="/assets/models/rajwada-marwari-necklace.glb"
-              download="rajwada-marwari-necklace.glb"
+              download="ranasaria-marwari-necklace.glb"
             >
               <DownloadSimple aria-hidden="true" /> Download 3D model <span>GLB</span>
             </a>
@@ -329,7 +329,7 @@ export function ModelDesignPage() {
         </div>
         <footer className="model-study-footer">
           <span>
-            Rajwada <span aria-hidden="true">—</span> Indian heritage. Your story.
+            Ranasaria <span aria-hidden="true">—</span> Indian heritage. Your story.
           </span>
           <span>Rotate slowly. Discover the details.</span>
         </footer>

@@ -31,7 +31,7 @@ function arch(c, w, h) {
   c.lineTo(w, h);
 }
 
-export function createPanels(lotus) {
+export function createPanels(monogram) {
   const gold = ['#895321', '#ffdf9f', '#a36c35', '#fff0bd', '#ba824c', '#f6ce85'];
   const jali = panel(384, 1536, (c) => {
     c.fillStyle = gradient(c, ['#824219', '#ffbd67', '#ffebb6', '#ffd987', '#975724'], 1536);
@@ -127,7 +127,7 @@ export function createPanels(lotus) {
     c.fillStyle = '#ffdda0';
     c.shadowBlur = 24;
     c.shadowColor = '#f8ab45';
-    c.fill(new Path2D(lotus));
+    c.fill(new Path2D(monogram), 'evenodd');
     c.restore();
     c.textAlign = 'center';
     c.shadowColor = '#020806';
@@ -137,7 +137,7 @@ export function createPanels(lotus) {
     c.letterSpacing = '13px';
     c.fillStyle = gradient(c, ['#ffd78a', '#fff5ce', '#d5a053'], 272);
     c.translate(952, 631);
-    c.fillText('RAJWADA', 0, 208, 1640);
+    c.fillText('RANASARIA', 0, 208, 1640);
     c.font = '500 80px "DM Sans",sans-serif';
     c.letterSpacing = '32px';
     c.fillStyle = '#ffe3ac';
