@@ -17,35 +17,47 @@ const Page = lazy(() =>
     : import('./App.jsx').then((module) => ({ default: module.App })),
 );
 
-function Storefront({startupActive}){
-  const [visiting,setVisiting]=useState(()=>!isModelStudy && !window.location.hash);
-  const entered=useRef(false);
-  useEffect(()=>{
-    if(!visiting){
-      if(entered.current)document.querySelector('.site-header .brand')?.focus({preventScroll:true});
+function Storefront({ startupActive }) {
+  const [visiting, setVisiting] = useState(() => !isModelStudy && !window.location.hash);
+  const entered = useRef(false);
+  useEffect(() => {
+    if (!visiting) {
+      if (entered.current)
+        document.querySelector('.site-header .brand')?.focus({ preventScroll: true });
       return;
     }
-    const navigate=()=>{if(window.location.hash)setVisiting(false);};
-    window.addEventListener('hashchange',navigate);
-    return ()=>window.removeEventListener('hashchange',navigate);
-  },[visiting]);
-  useEffect(()=>{
-    if(!visiting || startupActive)return;
-    const root=document.documentElement;
-    const previous=root.style.overflow;
-    root.style.overflow='hidden';
-    return ()=>{root.style.overflow=previous;};
-  },[visiting,startupActive]);
-  return <>
-    <div className="startup-page" inert={visiting} aria-hidden={visiting || undefined}>
-      <Page startupActive={startupActive || visiting} />
-    </div>
-    {visiting && <Showroom active={!startupActive} onEnter={()=>{
-      entered.current=true;
-      window.scrollTo({top:0,behavior:'instant'});
-      setVisiting(false);
-    }}/>}
-  </>;
+    const navigate = () => {
+      if (window.location.hash) setVisiting(false);
+    };
+    window.addEventListener('hashchange', navigate);
+    return () => window.removeEventListener('hashchange', navigate);
+  }, [visiting]);
+  useEffect(() => {
+    if (!visiting || startupActive) return;
+    const root = document.documentElement;
+    const previous = root.style.overflow;
+    root.style.overflow = 'hidden';
+    return () => {
+      root.style.overflow = previous;
+    };
+  }, [visiting, startupActive]);
+  return (
+    <>
+      <div className="startup-page" inert={visiting} aria-hidden={visiting || undefined}>
+        <Page startupActive={startupActive || visiting} />
+      </div>
+      {visiting && (
+        <Showroom
+          active={!startupActive}
+          onEnter={() => {
+            entered.current = true;
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            setVisiting(false);
+          }}
+        />
+      )}
+    </>
+  );
 }
 
 createRoot(document.getElementById('root')).render(

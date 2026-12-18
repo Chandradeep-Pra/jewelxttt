@@ -35,12 +35,27 @@ const stone = /* glsl */ `
 `;
 
 // Keep material IDs in sync with the batched room shader.
-export const finish = { matte:0, brass:1, timber:2, stone:3, light:4, velvet:5, crystal:6, ceiling:7, fluted:8, leaf:9 };
+export const finish = {
+  matte: 0,
+  brass: 1,
+  timber: 2,
+  stone: 3,
+  light: 4,
+  velvet: 5,
+  crystal: 6,
+  ceiling: 7,
+  fluted: 8,
+  leaf: 9,
+};
 
-export function createFinishes(){
+export function createFinishes() {
   const grain = noiseMap();
   const room = new THREE.ShaderMaterial({
-    uniforms:{grain:{value:grain},environment:{value:null},reflections:{value:false}},
+    uniforms: {
+      grain: { value: grain },
+      environment: { value: null },
+      reflections: { value: false },
+    },
     vertexShader: /* glsl */ `
       attribute vec4 surface;
       varying vec4 style;
@@ -148,13 +163,14 @@ export function createFinishes(){
     `,
   });
   const glass = new THREE.ShaderMaterial({
-    uniforms:{environment:{value:null}},
-    transparent:true, depthWrite:false,
-    vertexShader:`
+    uniforms: { environment: { value: null } },
+    transparent: true,
+    depthWrite: false,
+    vertexShader: `
       varying vec3 p,n;
       void main(){ p=(instanceMatrix*vec4(position,1.)).xyz; n=normalize(mat3(instanceMatrix)*normal); gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }
     `,
-    fragmentShader:`
+    fragmentShader: `
       varying vec3 p,n;
       uniform samplerCube environment;
       void main(){
@@ -168,11 +184,13 @@ export function createFinishes(){
     `,
   });
 
-  const floor = new Reflector(new THREE.PlaneGeometry(11.2,13.4),{
-    textureWidth: 768,textureHeight:512,multisample:0,
-    shader:{
-      uniforms:{...Reflector.ReflectorShader.uniforms,grain:{value:null}},
-      vertexShader:`
+  const floor = new Reflector(new THREE.PlaneGeometry(11.2, 13.4), {
+    textureWidth: 768,
+    textureHeight: 512,
+    multisample: 0,
+    shader: {
+      uniforms: { ...Reflector.ReflectorShader.uniforms, grain: { value: null } },
+      vertexShader: `
         uniform mat4 textureMatrix;
         varying vec4 vUv;
         varying vec2 p;
@@ -182,7 +200,7 @@ export function createFinishes(){
           gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
         }
       `,
-      fragmentShader:`
+      fragmentShader: `
         uniform sampler2D tDiffuse;
         varying vec4 vUv;
         varying vec2 p;
@@ -234,11 +252,10 @@ export function createFinishes(){
           gl_FragColor=vec4(result,1.);
           #include <colorspace_fragment>
         }
-      `
-    }
+      `,
+    },
   });
-  floor.material.uniforms.grain.value=grain;
-  floor.rotation.x=-Math.PI/2;
-  return { room,glass,floor,grain };
+  floor.material.uniforms.grain.value = grain;
+  floor.rotation.x = -Math.PI / 2;
+  return { room, glass, floor, grain };
 }
-
