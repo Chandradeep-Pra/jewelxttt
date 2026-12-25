@@ -111,7 +111,7 @@ export default function Categories({ data, edit, id, navigation, footer }) {
     <>
       <div className="workspace">
         <aside id="admin-sidebar" className="sidebar" aria-label="Category navigation">
-          {navigation}
+          <div className="category-navigation">{navigation}</div>
           <div className="side-title">
             <div>
               <ListTree />

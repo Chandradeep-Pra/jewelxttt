@@ -28,7 +28,13 @@ export function CategorySection({
             onClick={() => onBrowse(name, id)}
           >
             <img
-              src={img ? (img.startsWith('/') ? img : '/assets/' + img) : undefined}
+              src={
+                img
+                  ? img.startsWith('/') || img.startsWith('data:image/')
+                    ? img
+                    : '/assets/' + img
+                  : undefined
+              }
               alt={name + ' collection'}
               loading="eager"
             />
@@ -66,7 +72,7 @@ export function StorySection({ onBrowse, content = defaultStory }) {
     </section>
   );
 }
-export function AppFooter({ onEnquire, content = defaultFooter }) {
+export function AppFooter({ onEnquire, content = defaultFooter, film }) {
   return (
     <footer>
       <div className="footer-brand">
@@ -79,7 +85,7 @@ export function AppFooter({ onEnquire, content = defaultFooter }) {
       </button>
       <details className="demo-note">
         <summary>{content.note}</summary>
-        <FilmAttribution />
+        {film?.enabled === false ? null : film?.url ? film.credit : <FilmAttribution />}
       </details>
     </footer>
   );

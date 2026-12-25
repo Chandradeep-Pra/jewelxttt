@@ -112,7 +112,7 @@ function RewardMedallion({ reward }) {
   );
 }
 
-export function RewardWheelDialog({ controller, onClose, returnFocus }) {
+export function RewardWheelDialog({ controller, onClose, returnFocus, receipt }) {
   const { campaign, phase, reward, rotation, duration, error } = controller;
   const dialog = useRef(null);
   const scroller = useRef(null);
@@ -362,7 +362,9 @@ export function RewardWheelDialog({ controller, onClose, returnFocus }) {
                   <div className="reward-complete">
                     <CheckCircle size={36} weight="light" aria-hidden="true" />
                     <p>
-                      Your reward preview is complete. Your details have not been sent to the shop.
+                      {receipt
+                        ? 'Test receipt ' + receipt + ' · Saved in this browser.'
+                        : 'Your reward preview is complete. Your details have not been sent to the shop.'}
                     </p>
                     <button className="reward-primary" onClick={onClose}>
                       Back to browsing
@@ -384,7 +386,9 @@ export function RewardWheelDialog({ controller, onClose, returnFocus }) {
                   />
                 ) : (
                   <>
-                    <p className="reward-contact-intro">Enter your details to claim.</p>
+                    <p className="reward-contact-intro">
+                      {campaign.terms || 'Enter your details to claim.'}
+                    </p>
                     <ContactDetailsForm
                       initialValues={controller.contact}
                       onSubmit={controller.submitContact}

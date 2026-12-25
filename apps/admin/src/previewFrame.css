@@ -26,6 +26,9 @@
 .editable-section:has(.story) {
   padding-top: 32px;
 }
+#section-film .edit-section-button {
+  z-index: 12;
+}
 #section-tiles .edit-section-button {
   top: 6px;
 }

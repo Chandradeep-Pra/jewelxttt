@@ -20,8 +20,8 @@ export function FilmAttribution() {
   );
 }
 
-export function ShowcaseFilm({ suspended = false, videoRef }) {
-  const [url, setUrl] = useState(original);
+export function ShowcaseFilm({ suspended = false, videoRef, film }) {
+  const [url, setUrl] = useState(film?.url || original);
   const [started, setStarted] = useState(false);
   const [playing, setPlaying] = useState(false);
   const localRef = useRef(null);
@@ -31,7 +31,7 @@ export function ShowcaseFilm({ suspended = false, videoRef }) {
 
   // Resolve a smaller streaming rendition when available. Never switch during playback.
   useEffect(() => {
-    if (started) return;
+    if (started || film?.url) return;
     const controller = new AbortController();
     const params = new URLSearchParams({
       origin: '*',
@@ -54,7 +54,7 @@ export function ShowcaseFilm({ suspended = false, videoRef }) {
       })
       .catch(() => {}); // The original Commons URL remains usable if the API is offline.
     return () => controller.abort();
-  }, [started]);
+  }, [started, film?.url]);
 
   const play = useCallback(() => {
     setStarted(true);
@@ -62,14 +62,18 @@ export function ShowcaseFilm({ suspended = false, videoRef }) {
     if (player.error) player.load();
     function failed(reason) {
       if (reason.name === 'AbortError' || video.current !== player) return;
-      if (reason.name !== 'NotAllowedError' && player.src !== original) {
-        setUrl(original);
-        player.src = original;
+      if (
+        reason.name !== 'NotAllowedError' &&
+        (!film?.url || film.fallback) &&
+        player.src !== (film?.fallback || original)
+      ) {
+        setUrl(film?.fallback || original);
+        player.src = film?.fallback || original;
         player.play().catch(failed);
       } else setPlaying(false);
     }
     player.play().catch(failed);
-  }, [video]);
+  }, [video, film]);
 
   useEffect(() => {
     const player = video.current;
@@ -124,7 +128,7 @@ export function ShowcaseFilm({ suspended = false, videoRef }) {
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         preload="none"
-        poster={poster}
+        poster={film?.poster || (film?.url ? undefined : poster)}
         src={url}
         aria-label="Jewellery close-ups"
       />

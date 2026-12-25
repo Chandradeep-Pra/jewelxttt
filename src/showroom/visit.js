@@ -13,14 +13,14 @@ export function visit(
   monogram,
   onFail,
   markers,
-  { onFirstFrame, label, travelTo, focusRack },
+  { onFirstFrame, label, travelTo, focusRack, assignments },
 ) {
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false });
   if (!gl) throw new Error('WebGL unavailable');
   const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: true });
   const camera = new THREE.PerspectiveCamera(57, 1, 0.035, 32);
   const { scene, dispose, environment, samples } = createRoom(renderer, monogram);
-  const picker = rackPicker(canvas, label, samples);
+  const picker = rackPicker(canvas, label, samples, assignments);
   let rack = null;
   const rackView = camera.clone();
   const movingView = camera.clone();

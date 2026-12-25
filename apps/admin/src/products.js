@@ -5,7 +5,7 @@ export const covers = storefrontProducts.map((product) => ({
   url: coverUrl(product.image),
 }));
 export function coverUrl(file) {
-  return file ? '/assets/' + file : undefined;
+  return file ? (/^(data:image\/|\/)/.test(file) ? file : '/assets/' + file) : undefined;
 }
 export function reference(id) {
   return 'RJ-' + String(id).padStart(3, '0');

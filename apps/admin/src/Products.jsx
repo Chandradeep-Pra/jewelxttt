@@ -13,6 +13,7 @@ import {
   Search,
 } from 'lucide-react';
 import EntryDialog from './components/EntryDialog';
+import { ValuePicker } from './components/ui/ValuePicker';
 import { pathTo } from './catalogue';
 import { blankProduct, covers, coverUrl, metalLabel, reference } from './products';
 
@@ -26,7 +27,7 @@ function Photo({ product, className = '' }) {
     </span>
   );
 }
-function ProductEditor({ product: p, categories, update }) {
+function ProductEditor({ product: p, categories, update, data }) {
   const field = (key) => ({ value: p[key], onChange: (e) => update({ [key]: e.target.value }) });
   return (
     <div className="product-layout">
@@ -35,7 +36,7 @@ function ProductEditor({ product: p, categories, update }) {
         <Photo product={p} className="cover-photo" />
         <fieldset className="cover-options">
           <legend>Catalogue images</legend>
-          {covers.map((cover) => (
+          {[...covers, ...data.media.map((i) => ({ ...i, file: i.url }))].map((cover) => (
             <button
               type="button"
               key={cover.file}
@@ -48,6 +49,9 @@ function ProductEditor({ product: p, categories, update }) {
             </button>
           ))}
         </fieldset>
+        <a className="text-button" href="#media">
+          Manage photos
+        </a>
       </section>
       <div className="product-fields">
         <section>
@@ -116,6 +120,33 @@ function ProductEditor({ product: p, categories, update }) {
               <textarea rows={2} {...field('stones')} />
             </label>
           </div>
+        </section>
+        <section>
+          <h2>Listing order and filters</h2>
+          <label>
+            Featured position
+            <input
+              type="number"
+              min="1"
+              value={p.rank || ''}
+              onChange={(e) => update({ rank: Math.max(1, Number(e.target.value)) })}
+            />
+          </label>
+          <p className="muted">
+            Lower numbers appear first. Choose the search filters that describe this piece.
+          </p>
+          {data.groups
+            .filter((g) => g.id !== 'metal')
+            .map((g) => (
+              <div key={g.id} style={{ marginTop: 16 }}>
+                <h3>{g.name}</h3>
+                <ValuePicker
+                  group={g}
+                  selected={p.attributes?.[g.id] || []}
+                  onChange={(values) => update({ attributes: { ...p.attributes, [g.id]: values } })}
+                />
+              </div>
+            ))}
         </section>
       </div>
     </div>
@@ -197,9 +228,11 @@ export default function Products({ data, edit, route, navigation, footer }) {
   }
   function add(name, source) {
     if (!name.trim()) return 'Enter a product name.';
-    const id = products.reduce((highest, row) => Math.max(highest, row.id), 0) + 1;
-    const next = source ? { ...source, id, name, archived: false } : blankProduct(id, name);
-    edit({ ...data, products: [...products, next] });
+    const id =
+      products.reduce((highest, row) => Math.max(highest, row.id), data.lastProductId ?? 0) + 1;
+    const base = source ? { ...source, id, name, archived: false } : blankProduct(id, name);
+    const next = { ...base, rank: products.length + 1, attributes: base.attributes ?? {} };
+    edit({ ...data, lastProductId: id, products: [...products, next] });
     setSearch('');
     location.hash = 'product/' + reference(id);
   }
@@ -292,7 +325,12 @@ export default function Products({ data, edit, route, navigation, footer }) {
               {preview ? (
                 <ProductPreview product={product} category={categoryName(product)} />
               ) : (
-                <ProductEditor product={product} categories={categories} update={update} />
+                <ProductEditor
+                  data={data}
+                  product={product}
+                  categories={categories}
+                  update={update}
+                />
               )}
             </>
           ) : (

@@ -75,7 +75,11 @@ export function FeaturedCollections({
             >
               <span className="featured-collection-image">
                 <img
-                  src={image.startsWith('/') ? image : `/assets/${image}`}
+                  src={
+                    image.startsWith('/') || image.startsWith('data:image/')
+                      ? image
+                      : `/assets/${image}`
+                  }
                   alt=""
                   loading="lazy"
                 />

@@ -18,19 +18,28 @@ import './showroom.css';
 function DesignCard({ product, visible }) {
   return (
     <aside className="showroom-card" aria-label="Design details" aria-hidden={!visible}>
-      <img src={`/assets/${product.image}`} alt={product.name} />
+      <img
+        src={product.image.startsWith('data:image/') ? product.image : `/assets/${product.image}`}
+        alt={product.name}
+      />
       <div>
         <small>{product.metal}</small>
         <h2>{product.name}</h2>
         <p>
-          ₹{samplePriceFor(product).toLocaleString('en-IN')} <span>Sample estimate</span>
+          {product.sample === null ? (
+            'Enquire for price'
+          ) : (
+            <>
+              ₹{samplePriceFor(product).toLocaleString('en-IN')} <span>Sample estimate</span>
+            </>
+          )}
         </p>
       </div>
     </aside>
   );
 }
 
-export function Showroom({ onEnter, active, onReady }) {
+export function Showroom({ onEnter, active, onReady, assignments }) {
   const canvas = useRef(null);
   const viewer = useRef(null);
   const entrance = useRef(null);
@@ -83,6 +92,7 @@ export function Showroom({ onEnter, active, onReady }) {
           onFirstFrame: () => {
             if (!cancelled) setState('ready');
           },
+          assignments,
           label: rackLabel.current,
           travelTo,
           focusRack,
@@ -97,7 +107,7 @@ export function Showroom({ onEnter, active, onReady }) {
       viewer.current?.dispose();
       viewer.current = null;
     };
-  }, [travelTo, focusRack]);
+  }, [travelTo, focusRack, assignments]);
   useEffect(() => {
     if (state === 'loading') return;
     // Let the first rendered view and its labels paint before the splash fades.
@@ -148,6 +158,7 @@ export function Showroom({ onEnter, active, onReady }) {
     }
   };
   const live = state === 'ready';
+  const selectedProduct = assignments ? assignments[station?.name] : station?.product;
   return (
     <main
       ref={entrance}
@@ -195,10 +206,12 @@ export function Showroom({ onEnter, active, onReady }) {
               {index + 1} / {station.count}
             </span>
             <span className="showroom-key-hint">
-              {index === 0 ? station.product.name : station.shapes[index - 1] + ' placeholder'}
+              {index === 0
+                ? (selectedProduct?.name ?? 'Sample model')
+                : station.shapes[index - 1] + ' placeholder'}
             </span>
           </div>
-          <DesignCard product={station.product} visible={index === 0} />
+          {selectedProduct && <DesignCard product={selectedProduct} visible={index === 0} />}
           <span className="showroom-turn">
             Drag to rotate<span className="showroom-key-hint"> or use A and D</span>
           </span>

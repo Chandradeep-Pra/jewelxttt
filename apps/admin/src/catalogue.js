@@ -1,5 +1,5 @@
-import { seedProducts } from './products';
-import { initialWebsite } from './websiteDraft';
+import { seedProducts } from './products.js';
+import { initialWebsite } from './websiteDraft.js';
 
 export const storageKey = 'rajwada.admin.catalogue.v1';
 

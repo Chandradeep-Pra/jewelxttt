@@ -76,8 +76,12 @@ function PreviewFrame() {
     tellAdmin({ type: 'preview-destination', destination: value });
   }
   function browse(name) {
-    const category = categories.find((row) => row.name === name);
-    destination(category ? { type: 'category', id: category.id } : { type: 'catalogue', id: name });
+    const category = categories.find((row) => row.id === name);
+    destination(
+      category
+        ? { type: 'category', id: category.id }
+        : { type: 'catalogue', id: name === '@gold' ? 'Gold' : name },
+    );
   }
   return (
     <>
@@ -91,7 +95,15 @@ function PreviewFrame() {
             />
           )}
         </EditableSection>
-        <ShowcaseFilm />
+        <EditableSection id="film">
+          {() =>
+            website.film.enabled ? (
+              <ShowcaseFilm film={website.film} />
+            ) : (
+              <p style={{ padding: 40 }}>Film hidden</p>
+            )
+          }
+        </EditableSection>
         <EditableSection id="tiles">
           {() => (
             <CategorySection
@@ -112,7 +124,7 @@ function PreviewFrame() {
           <EditableSection id="collections">
             {() => (
               <FeaturedCollections
-                collections={website.collections}
+                collections={website.collections.map((c) => ({ ...c, category: c.target }))}
                 title={website.collectionsHeading}
                 showUtilities={false}
                 onOpenCollection={browse}
@@ -129,14 +141,27 @@ function PreviewFrame() {
           </EditableSection>
         </section>
         <EditableSection id="story">
-          {() => <StorySection content={website.story} onBrowse={browse} />}
+          {() => (
+            <StorySection
+              content={{ ...website.story, category: website.story.target }}
+              onBrowse={browse}
+            />
+          )}
         </EditableSection>
       </main>
       <EditableSection id="footer">
-        {(edit) => <AppFooter content={website.footer} onEnquire={edit} />}
+        {(edit) => <AppFooter film={website.film} content={website.footer} onEnquire={edit} />}
       </EditableSection>
     </>
   );
 }
 
-createRoot(document.getElementById('root')).render(<PreviewFrame />);
+const root = createRoot(document.getElementById('root'));
+if (new URLSearchParams(location.search).has('published'))
+  import('./Shop').then(({ Shop }) => root.render(<Shop />));
+else
+  root.render(
+    <React.StrictMode>
+      <PreviewFrame />
+    </React.StrictMode>,
+  );

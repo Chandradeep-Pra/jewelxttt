@@ -12,6 +12,7 @@ import { categories as storefrontCategories } from '../../../src/data/catalogue.
 
 export const sections = [
   ['banners', 'Banners'],
+  ['film', 'Homepage film'],
   ['tiles', 'Categories'],
   ['collections', 'Featured collections'],
   ['utilities', 'Rates and try-on'],

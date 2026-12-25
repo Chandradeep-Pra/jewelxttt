@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowUp, Monitor, Plus, Smartphone } from 'lucide-react';
-import { bannerImages, move, sectionNames, tileImages } from './websiteDraft';
+import { bannerImages, move, sections, sectionNames, tileImages } from './websiteDraft';
+import { prepareImage } from './Manage';
 import { pathTo } from './catalogue';
 import { reference } from './products';
 
+const mediaChoices = (data) => data.media.map((x) => ({ label: x.label, value: x.url }));
 function TextField({ label, value, onChange, multiline, required = false }) {
   const props = { value, onChange: (event) => onChange(event.target.value), required };
   return (
@@ -45,30 +47,12 @@ function ImageSelect({ label, images, value, change, allowUpload }) {
     event.target.value = '';
     if (!file) return;
     setError('');
-    if (
-      !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) ||
-      file.size > 12 * 1024 * 1024
-    ) {
-      setError('Choose a JPEG, PNG or WebP image up to 12 MB.');
-      return;
-    }
     setLoading(true);
     try {
-      const bitmap = await createImageBitmap(file);
-      try {
-        const ratio = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.max(1, Math.round(bitmap.width * ratio));
-        canvas.height = Math.max(1, Math.round(bitmap.height * ratio));
-        canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-        const source = canvas.toDataURL('image/webp', 0.78);
-        if (source.length > 700_000) throw new Error('Image too large');
-        change(source);
-      } finally {
-        bitmap.close();
-      }
-    } catch {
-      setError('This image could not be prepared. Try a smaller image.');
+      const image = await prepareImage(file);
+      change(image.url);
+    } catch (e) {
+      setError(e.message);
     } finally {
       setLoading(false);
     }
@@ -253,7 +237,7 @@ function BannerEditor({ data, website, update, selectedId }) {
           <TextField label="Supporting text" multiline {...field('description')} />
           <ImageSelect
             label="Banner image"
-            images={bannerImages}
+            images={[...bannerImages, ...mediaChoices(data)]}
             value={banner.imageSrc}
             change={(value) => edit({ imageSrc: value })}
             allowUpload
@@ -265,6 +249,20 @@ function BannerEditor({ data, website, update, selectedId }) {
             data={data}
             change={(destination) => edit({ destination })}
           />
+          {banners.length > 1 && (
+            <button
+              className="text-button"
+              onClick={() => {
+                if (confirm('Remove this banner from your draft?')) {
+                  const remaining = banners.filter((x) => x.id !== banner.id);
+                  update({ banners: remaining });
+                  select(remaining[0].id);
+                }
+              }}
+            >
+              Remove banner
+            </button>
+          )}
         </div>
       )}
     </div>
@@ -311,7 +309,7 @@ function TileEditor({ data, website, update }) {
             </div>
             <ImageSelect
               label="Tile image"
-              images={tileImages}
+              images={[...tileImages, ...mediaChoices(data)]}
               value={tile.image}
               change={(image) => updateTile(tile.id, { image })}
             />
@@ -354,7 +352,7 @@ function TileEditor({ data, website, update }) {
 
 function CollectionsEditor({ data, website, update }) {
   const entries = website.collections;
-  const choices = [...new Set(['Gold', ...data.categories.map((row) => row.name)])];
+  const choices = [{ id: '@gold', name: 'Gold' }, ...data.categories];
   function change(id, patch) {
     update({ collections: entries.map((item) => (item.id === id ? { ...item, ...patch } : item)) });
   }
@@ -382,20 +380,33 @@ function CollectionsEditor({ data, website, update }) {
           <label>
             Destination category
             <select
-              value={item.category}
-              onChange={(event) => change(item.id, { category: event.target.value })}
+              value={item.target}
+              onChange={(event) => change(item.id, { target: event.target.value })}
             >
-              {choices.map((name) => (
-                <option key={name}>{name}</option>
+              {choices.map(({ id, name }) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
               ))}
             </select>
           </label>
           <ImageSelect
             label="Cover image"
-            images={tileImages}
+            images={[...tileImages, ...mediaChoices(data)]}
             value={item.image}
             change={(image) => change(item.id, { image })}
           />
+          {entries.length > 1 && (
+            <button
+              className="text-button"
+              onClick={() => {
+                if (confirm('Remove this collection tile from your draft?'))
+                  update({ collections: entries.filter((x) => x.id !== item.id) });
+              }}
+            >
+              Remove tile
+            </button>
+          )}
         </fieldset>
       ))}
       <button
@@ -407,7 +418,8 @@ function CollectionsEditor({ data, website, update }) {
               {
                 id: crypto.randomUUID(),
                 name: 'New collection',
-                category: choices[0],
+                category: 'Gold',
+                target: '@gold',
                 image: tileImages[0].value,
               },
             ],
@@ -422,6 +434,39 @@ function CollectionsEditor({ data, website, update }) {
 }
 
 function CopyEditor({ section, website, update, data }) {
+  if (section === 'film') {
+    const film = website.film;
+    const set = (patch) => update({ film: { ...film, ...patch } });
+    return (
+      <section className="website-form film-options">
+        <label className="tick">
+          <input
+            type="checkbox"
+            checked={film.enabled}
+            onChange={(e) => set({ enabled: e.target.checked })}
+          />
+          Show the film below the banners
+        </label>
+        <p>
+          Leave the video address empty to use the current jewellery film. For a custom film, paste
+          a direct HTTPS link to a WebM or MP4 file.
+        </p>
+        <TextField label="Video address" value={film.url} onChange={(url) => set({ url })} />
+        <TextField
+          label="Backup video address"
+          value={film.fallback}
+          onChange={(fallback) => set({ fallback })}
+        />
+        <ImageSelect
+          label="Poster"
+          value={film.poster}
+          images={[...bannerImages, ...tileImages, ...mediaChoices(data)]}
+          change={(poster) => set({ poster })}
+        />
+        <TextField label="Film credit" value={film.credit} onChange={(credit) => set({ credit })} />
+      </section>
+    );
+  }
   if (section === 'enquiry')
     return (
       <div className="website-form">
@@ -468,14 +513,14 @@ function CopyEditor({ section, website, update, data }) {
         <label>
           Destination category
           <select
-            value={story.category}
-            onChange={(event) => update({ story: { ...story, category: event.target.value } })}
+            value={story.target}
+            onChange={(event) => update({ story: { ...story, target: event.target.value } })}
           >
-            {[...new Set([story.category, ...data.categories.map((row) => row.name)])].map(
-              (name) => (
-                <option key={name}>{name}</option>
-              ),
-            )}
+            {[{ id: '@gold', name: 'Gold' }, ...data.categories].map(({ id, name }) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
           </select>
         </label>
       </div>
@@ -597,6 +642,15 @@ export default function Website({ data, edit, route, navigation, footer }) {
             </div>
           )}
         </div>
+        {!editing && (
+          <nav className="quick-edit" aria-label="Edit homepage sections">
+            {sections.map(([id, title]) => (
+              <a key={id} href={'#web/edit/' + id}>
+                {title}
+              </a>
+            ))}
+          </nav>
+        )}
         {editing ? (
           <div className="editor website-editor" key={section}>
             {section === 'banners' ? (

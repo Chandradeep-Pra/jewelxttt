@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { stations } from './sections';
 
 // Test simple display volumes, not every bead. Cases and cabinet glass are transparent.
-export function rackPicker(canvas, label, samples) {
+export function rackPicker(canvas, label, samples, assignments) {
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   const point = new THREE.Vector3();
@@ -38,7 +38,10 @@ export function rackPicker(canvas, label, samples) {
     const sample = pick(event, camera, rack);
     if (!sample) return hide();
     const station = stationByName.get(sample.category);
-    const text = station?.product.name ?? 'View jewellery rack';
+    const text =
+      (assignments
+        ? (assignments[sample.category]?.name ?? sample.category)
+        : station?.product.name) ?? 'View jewellery rack';
     if (label.textContent !== text) label.textContent = text;
     label.hidden = false;
     canvas.classList.add('has-sample');

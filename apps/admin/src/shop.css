@@ -1,0 +1,124 @@
+.shop-top,
+.shop-buttons {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.shop-top {
+  padding: 18px 4vw;
+  background: #fcf8f1;
+  border-bottom: 1px solid #eadcc7;
+  font-size: 14px;
+  color: #54301e;
+}
+.shop-top a,
+.shop-grid a,
+.shop-content a {
+  text-decoration: none;
+  color: inherit;
+}
+.shop-top a:first-child {
+  font: 600 25px Georgia;
+  letter-spacing: 1.2px;
+  margin-right: auto;
+}
+.shop-top small {
+  color: #236047;
+}
+.shop-content,
+.local-empty {
+  padding: 44px 5vw;
+  max-width: 1240px;
+  margin: auto;
+}
+.shop-content.narrow {
+  max-width: 680px;
+}
+.shop-content h1 {
+  font:
+    500 clamp(36px, 4vw, 60px) 'Cormorant Garamond',
+    serif;
+  margin: 22px 0;
+}
+.shop-content p {
+  line-height: 1.6;
+  margin: 12px 0;
+}
+.shop-buttons {
+  gap: 10px;
+  margin-block: 24px;
+}
+.shop-content :is(input, select, textarea) {
+  background: white;
+  border: 1px solid #d3bfb0;
+  color: inherit;
+  max-width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  font: inherit;
+}
+.shop-content label {
+  display: grid;
+  gap: 6px;
+  margin: 16px 0;
+}
+.shop-content label.share-saved {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.shop-content form {
+  border-top: 1px solid #dbcfc3;
+  padding-top: 24px;
+}
+.shop-buttons button:not(.primary),
+.shop-top button {
+  padding: 11px 16px;
+  border-radius: 30px;
+  background: #efe3d6;
+}
+.shop-buttons a.primary {
+  color: white;
+}
+.shop-grid,
+.shop-piece {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin-block: 28px;
+}
+.shop-piece {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+.shop-grid img,
+.shop-piece img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 14px;
+  margin-bottom: 10px;
+}
+.shop-grid h2 {
+  font:
+    600 25px 'Cormorant Garamond',
+    Georgia,
+    serif;
+}
+@media (max-width: 740px) {
+  .shop-top {
+    gap: 12px;
+    font-size: 13px;
+  }
+  .shop-top a:first-child {
+    width: 100%;
+  }
+  .shop-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .shop-piece {
+    display: block;
+  }
+}
